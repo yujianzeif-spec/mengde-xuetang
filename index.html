@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>孟德学堂 · 先看清你卡在哪道门</title>
+<style>
+:root{
+  --bg:#1C2A39; --bg2:#162230; --paper:#F5F2ED; --orange:#E97D43; --mute:#8C9AA8; --dim:#5E6E7E;
+  --line:rgba(245,242,237,.09); --panel:rgba(40,56,72,.55);
+  --mx:50vw; --my:50vh;
+  --en:"Avenir Next","Helvetica Neue",Arial,sans-serif;
+  --zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity;background:var(--bg)}
+body{font-family:var(--en),var(--zh);color:#C9D1D9;background:var(--bg);font-size:18px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+.o{color:var(--orange)}
+.en{font-family:var(--en)}
+
+/* —— 全局背景：星点 canvas + 光标聚光 + 颗粒 —— */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.spot{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(600px circle at var(--mx) var(--my),rgba(233,125,67,.07),transparent 60%)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(10,16,24,.55) 100%)}
+
+/* —— 顶部进度 + 右侧导航 —— */
+.bar{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:50;
+  background:linear-gradient(90deg,rgba(233,125,67,.2),var(--orange));box-shadow:0 0 12px rgba(233,125,67,.7)}
+.brand{position:fixed;top:26px;left:40px;z-index:40;height:20px;opacity:.9}
+.count{position:fixed;top:24px;right:40px;z-index:40;font:500 13px/1 var(--en);letter-spacing:.25em;color:var(--mute)}
+.count b{color:var(--paper);font-weight:600}
+.dots{position:fixed;right:34px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:14px}
+.dots a{position:relative;width:8px;height:8px;border-radius:50%;background:rgba(245,242,237,.18);transition:.4s}
+.dots a.on{background:var(--orange);box-shadow:0 0 10px var(--orange);transform:scale(1.4)}
+.dots a span{position:absolute;right:20px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;font-size:12px;color:var(--mute);opacity:0;transition:.3s;pointer-events:none}
+.dots a:hover span{opacity:1;transform:translateY(-50%)}
+
+/* —— 整屏段 —— */
+section{scroll-snap-align:start;position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;padding:96px 110px 72px}
+.wrap{width:100%;max-width:1360px;margin:0 auto}
+.eyebrow{display:flex;align-items:center;gap:12px;font:600 13px/1 var(--en),var(--zh);letter-spacing:.32em;color:var(--mute)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange)}
+h1,h2{font-family:var(--zh);color:var(--paper);font-weight:600;letter-spacing:.01em;position:relative}
+h1{font-size:clamp(40px,4.1vw,72px);line-height:1.22;margin-top:26px}
+h2{font-size:clamp(30px,3vw,50px);line-height:1.3;margin-top:22px}
+h3{font-family:var(--zh);color:var(--paper);font-size:19px;font-weight:600}
+.lead{color:var(--mute);font-size:clamp(18px,1.4vw,22px);margin-top:20px}
+.punch{font-family:var(--zh);color:var(--paper);font-size:clamp(22px,1.9vw,30px);font-weight:600;margin-top:34px}
+.label{font:600 12px/1.4 var(--en),var(--zh);letter-spacing:.24em;color:var(--mute);text-transform:uppercase}
+.mute{color:var(--mute)}
+.small{font-size:15px}
+
+.panel{position:relative;background:linear-gradient(160deg,rgba(52,70,88,.55),rgba(30,44,58,.55));border:1px solid var(--line);border-radius:20px;padding:24px 26px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 60px -30px rgba(0,0,0,.6);backdrop-filter:blur(6px);overflow:hidden}
+.panel.hot{border-color:rgba(233,125,67,.45)}
+.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(380px circle at var(--px,50%) var(--py,50%),rgba(233,125,67,.13),transparent 60%)}
+.panel:hover::before{opacity:1}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:4px 13px;border-radius:99px;border:1px solid rgba(245,242,237,.18);color:var(--mute)}
+.pill b{width:6px;height:6px;border-radius:50%;background:var(--mute)}
+.pill.on{border-color:rgba(233,125,67,.55);color:var(--orange)}
+.pill.on b{background:var(--orange);box-shadow:0 0 6px var(--orange)}
+.num{font:600 clamp(36px,3vw,50px)/1.1 var(--en);color:var(--paper);letter-spacing:-.01em}
+
+.hero{position:relative;will-change:transform}
+.hero img{width:100%;-webkit-mask-image:radial-gradient(closest-side at center,#000 66%,rgba(0,0,0,.45) 84%,transparent 99%);mask-image:radial-gradient(closest-side at center,#000 66%,rgba(0,0,0,.45) 84%,transparent 99%)}
+.tilt{transform-style:preserve-3d;transition:transform .25s ease-out}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+
+/* 标题拆字 */
+.c{display:inline-block;will-change:transform,opacity,filter}
+/* 玻璃光条（借 OpenMotion「玻璃折射与光点掠过」） */
+.glass{position:absolute;top:-10%;bottom:-10%;width:22%;left:-30%;pointer-events:none;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(245,242,237,.16) 45%,rgba(245,242,237,.32) 50%,rgba(245,242,237,.16) 55%,transparent);mix-blend-mode:overlay;opacity:0}
+.glint{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px rgba(233,125,67,.8),0 0 4px #fff;opacity:0;pointer-events:none}
+
+/* S1 封面 */
+#s1 .split{grid-template-columns:1.1fr .9fr}
+.cue{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.3em;color:var(--dim)}
+.cue span{width:1px;height:46px;background:linear-gradient(var(--orange),transparent);animation:cue 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* S2 码表 */
+.ringwrap{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center}
+.ring circle.fg{transition:none}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:20px}
+.heat i{aspect-ratio:1;border-radius:3px;background:#2E3D4D}
+.heat i.on{background:var(--orange)}
+.heat i.pad{background:transparent}
+.months span{white-space:nowrap;overflow:visible}
+.months{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;font-size:11px;color:var(--dim);margin-top:6px}
+
+/* S5 对照 */
+.cmp{display:grid;grid-template-columns:1fr 34px 1.35fr;gap:10px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
+.cmp:last-child{border-bottom:none}
+.cmp .l{position:relative;color:var(--dim);font-size:16px;justify-self:start}
+.cmp .l s{position:absolute;left:0;top:52%;height:1.5px;width:100%;background:var(--orange);transform-origin:0 50%;transform:scaleX(0)}
+.cmp .arr{color:var(--orange);font-size:20px}
+.cmp .r{color:var(--paper);font-size:17px}
+.chip{position:absolute;left:50%;top:50%;font-size:15px;color:var(--mute);border:1px solid rgba(245,242,237,.15);padding:6px 14px;border-radius:99px;white-space:nowrap;background:rgba(28,42,57,.8);pointer-events:none;opacity:0}
+
+/* 滑轨 */
+.row{display:grid;grid-template-columns:170px 1fr 70px;gap:22px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:none}
+.track{position:relative;height:8px;border-radius:9px;background:rgba(245,242,237,.08)}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(90deg,rgba(233,125,67,.35),var(--orange));box-shadow:0 0 14px rgba(233,125,67,.55)}
+.knob{position:absolute;top:50%;left:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 4px rgba(233,125,67,.25),0 2px 8px rgba(0,0,0,.5)}
+.th{position:absolute;top:-7px;bottom:-7px;border-left:1.5px dashed rgba(245,242,237,.55);opacity:0}
+.sc{font:600 30px/1 var(--en);color:var(--paper);text-align:right}
+.quote{color:var(--mute);font-size:15px;margin-top:9px}
+.model{font:600 17px/1.3 var(--en);color:var(--paper)}
+
+/* S7 截图 */
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;perspective:1600px;max-width:min(100%,108vh);margin:0 auto}
+.shots img{width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 70px -30px rgba(0,0,0,.8);cursor:zoom-in;transition:box-shadow .3s,border-color .3s}
+.shots img:hover{border-color:rgba(233,125,67,.5);box-shadow:0 30px 80px -24px rgba(233,125,67,.35)}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(10,16,24,.86);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:40px}
+.lb.on{display:flex}
+.lb img{max-height:90vh;border-radius:14px;box-shadow:0 40px 120px rgba(0,0,0,.7)}
+
+/* 列表 */
+.lst{list-style:none;margin-top:12px}
+.lst li{position:relative;padding:13px 0 13px 24px;border-bottom:1px solid var(--line);font-size:17px;color:var(--paper)}
+.lst li:last-child{border-bottom:none}
+.lst li::before{content:"";position:absolute;left:2px;top:23px;width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 8px var(--orange)}
+.lst.no li{color:var(--mute)}
+.lst.no li::before{background:none;border:1.5px solid var(--dim);box-shadow:none}
+
+/* S11 站点 */
+.stations{position:relative;padding-left:46px}
+.stations .rail{position:absolute;left:14px;top:14px;bottom:14px;width:1.5px;background:rgba(245,242,237,.08)}
+.stations .rail i{position:absolute;inset:0;background:linear-gradient(var(--orange),rgba(233,125,67,.25));transform-origin:top;transform:scaleY(0)}
+.st{position:relative;display:grid;grid-template-columns:150px 1fr;gap:18px;padding:13px 0}
+.st .dot{position:absolute;left:-38px;top:19px;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--orange);background:var(--bg)}
+.st.lit .dot{background:var(--orange);box-shadow:0 0 14px var(--orange)}
+.st b{font-family:var(--zh);color:var(--paper);font-size:19px}
+.st p{font-size:16px;color:#C9D1D9}
+.st small{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.beam{position:absolute;left:4%;top:22%;width:46%;height:22%;border-radius:50%;background:radial-gradient(ellipse at 100% 50%,rgba(233,125,67,.55),transparent 70%);filter:blur(16px);mix-blend-mode:screen;animation:beam 4s ease-in-out infinite;pointer-events:none}
+@keyframes beam{0%,100%{opacity:.35;transform:scaleX(.9)}50%{opacity:.85;transform:scaleX(1.08)}}
+
+.foot{position:absolute;left:110px;right:110px;bottom:26px;display:flex;justify-content:space-between;font-size:12px;color:var(--dim);letter-spacing:.06em}
+
+/* 动画前初始态（JS 可用时） */
+.js [data-in],.js .split-chars .c,.js .cmp .l,.js .cmp .arr,.js .cmp .r,.js .st,.js .lst li{opacity:0}
+
+/* ===== 炫技层 ===== */
+section.pin{display:block;height:280vh;padding:0}
+.stick{position:sticky;top:0;height:100vh;display:flex;align-items:center;padding:96px 110px 72px;overflow:hidden}
+.fly{transform-origin:42% 46%;will-change:transform,opacity}
+.flood{position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;margin:-125vmax 0 0 -125vmax;border-radius:50%;pointer-events:none;z-index:3;transform:scale(0);background:radial-gradient(circle,#FFF4EA 0%,#F8C39C 10%,#EE9358 24%,#E97D43 40%,#B95A2A 68%,#1C2A39 100%);box-shadow:0 0 120px 40px rgba(233,125,67,.35)}
+.fade{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;background:var(--bg)}
+.cue{z-index:5}
+.scan{position:absolute;top:-6px;bottom:-6px;width:2px;left:0;opacity:0;background:#fff;box-shadow:0 0 18px 6px rgba(233,125,67,.8),0 0 40px 12px rgba(233,125,67,.35);pointer-events:none}
+canvas.ptxt{display:block;cursor:pointer}
+.wrap{will-change:transform,opacity}
+#loader{position:fixed;inset:0;z-index:100;pointer-events:none}
+#loader .lt,#loader .lb2{position:absolute;left:0;right:0;height:50.5%;background:#121C27}
+#loader .lt{top:0;border-bottom:1px solid rgba(233,125,67,.35)}#loader .lb2{bottom:0}
+#loader .lmid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:22px;color:var(--mute)}
+.lnum{font:600 88px/1 var(--en);color:var(--paper);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.lnum small{font-size:24px;color:var(--orange);margin-left:6px}
+.ltrack{width:260px;height:2px;background:rgba(245,242,237,.1)}
+.ltrack i{display:block;height:100%;background:var(--orange);transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 10px var(--orange)}
+#loader p{font-size:13px;letter-spacing:.4em}
+#cdot,#cring{position:fixed;left:0;top:0;z-index:95;pointer-events:none;display:none}
+.fx-cursor #cdot,.fx-cursor #cring{display:block}
+.fx-cursor,.fx-cursor *{cursor:none!important}
+#cdot{width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange)}
+#cring{width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:1px solid rgba(245,242,237,.45)}
+#cring::after{content:"";position:absolute;inset:0;border-radius:50%;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .35s,border-color .35s;border:1px solid transparent}
+#cring.big{border-color:transparent}
+#cring.big::after{transform:scale(1.9);background:rgba(233,125,67,.1);border-color:rgba(233,125,67,.6)}
+@media (max-width:1100px){.stick{padding:90px 28px 70px}}
+@media (min-width:1101px){.split-chars{white-space:nowrap}}
+#s2 .num{font-size:clamp(28px,2.3vw,40px)}
+@media (max-width:1100px){
+  section{padding:90px 28px 70px}
+  .split,#s1 .split,.ringwrap{grid-template-columns:1fr;gap:34px}
+  .g3,.g4{grid-template-columns:1fr 1fr}
+  .dots,.count{display:none}
+  .foot{left:28px;right:28px}
+  .row{grid-template-columns:1fr 60px}.row>div:nth-child(2){grid-column:1/-1;grid-row:2}
+}
+@media (min-width:1101px) and (max-height:860px){section{padding-top:70px;padding-bottom:50px}.wrap{zoom:.86}}
+@media (min-width:1101px) and (max-height:760px){.wrap{zoom:.8}}
+
+@media (max-width:1100px){
+  section,.stick{padding:84px 22px 70px}
+  .brand{left:22px;top:20px;height:17px}
+  h1{font-size:clamp(30px,8.6vw,44px)} h2{font-size:clamp(25px,7vw,36px)}
+  .split,.ringwrap{grid-template-columns:1fr!important;gap:26px!important}
+  .g2,.g3{grid-template-columns:1fr!important}
+  .g4{grid-template-columns:1fr 1fr!important}
+  #s3 .g3{grid-template-columns:repeat(3,1fr)!important}#s3 .g3 .panel{padding:12px 6px!important}#s3 .g3 p{font-size:13px!important}
+  #s2 .g3{grid-template-columns:repeat(3,1fr)!important}#s2 .g3 .panel{padding:14px 12px}#s2 .num{font-size:24px}
+  #s6 .g3{grid-template-columns:repeat(3,1fr)!important}
+  .panel[style*="grid-template-columns"]{grid-template-columns:1fr!important;gap:10px!important}
+  .panel{padding:18px}
+  .pill{white-space:nowrap}
+  .hero{max-width:min(100%,420px)!important;justify-self:center;margin-left:auto;margin-right:auto}
+  .ringwrap svg{justify-self:center;width:190px}
+  .cmp{grid-template-columns:1fr;gap:4px}.cmp .arr{display:none}.cmp .l{font-size:14px}.cmp .r{font-size:16px}
+  .st{grid-template-columns:1fr;gap:2px}
+  .shots{grid-template-columns:1fr;max-width:100%}
+  .row{grid-template-columns:1fr 56px;gap:10px}.row>div:nth-child(2){grid-column:1/-1;grid-row:2}
+  .row .sc{grid-row:1;grid-column:2}
+  #s6 .panel[style*="margin-top:58px"]{margin-top:0!important}
+  .lst li{font-size:16px}
+  .wrap{zoom:1}
+  .foot{left:22px;right:22px;font-size:11px;gap:12px}
+}
+.split-chars .o{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="loader"><div class="lt"></div><div class="lb2"></div>
+  <div class="lmid"><img src="assets/logo_light.png" alt="" style="height:26px"><div class="lnum"><span id="lpct">000</span><small>%</small></div><div class="ltrack"><i id="lbar"></i></div><p>从实战中来，不从发布会来</p></div></div>
+<div id="cring"></div><div id="cdot"></div>
+<canvas id="stars"></canvas>
+<div class="spot"></div><div class="vignette"></div>
+<div class="bar" id="bar"></div>
+<img class="brand" src="assets/logo_light.png" alt="MENGDE 孟德学堂">
+<div class="count"><b id="cur">01</b> / 11</div>
+<nav class="dots" id="dots"></nav>
+<div class="lb" id="lb"><img alt=""></div>
+
+<!-- S1 封面 -->
+<section id="s1" data-name="封面" class="pin">
+  <div class="stick">
+  <div class="wrap split">
+    <div class="cv-text">
+      <div class="eyebrow" data-in="up"><i></i>孟德学堂 · 对外说明 · 2026</div>
+      <h1 class="split-chars">先看清你卡在哪道门，<br>再决定 AI 投多少钱。<span class="glass"></span><span class="glint"></span></h1>
+      <p class="lead" data-in="up">从实战中来，不从发布会来。</p>
+      <div style="display:flex;gap:10px;margin-top:34px" data-in="up">
+        <span class="pill on"><b></b>209 天实测</span><span class="pill on"><b></b>4 个模型盲评</span><span class="pill"><b></b>推荐分 80.8</span>
+      </div>
+    </div>
+    <div class="hero" data-in="zoom"><div class="fly"><img src="assets/d_cover.png" alt=""></div></div>
+  </div>
+  <div class="flood"></div><div class="fade"></div>
+  <div class="cue">向下滚动 · 穿过这道门<span></span></div>
+  </div>
+</section>
+
+<!-- S2 码表 -->
+<section id="s2" data-name="我们从哪里来">
+  <div class="wrap">
+    <div class="eyebrow" data-in="up"><i></i>01 · 我们从哪里来</div>
+    <h2 class="split-chars">一个 0 编程的普通人，从 <span class="o">2026.04.25</span> 开始。</h2>
+    <p class="lead" data-in="up">下面是本机日志生成的码表，截至 2026.12.06。</p>
+    <div class="split" style="grid-template-columns:1.5fr 1fr;gap:20px;margin-top:34px;align-items:stretch">
+      <div class="panel" data-in="up">
+        <div class="ringwrap">
+          <svg class="ring" viewBox="0 0 140 140" width="230">
+            <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(245,242,237,.08)" stroke-width="10"/>
+            <circle class="fg" cx="70" cy="70" r="56" fill="none" stroke="#E97D43" stroke-width="10" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" transform="rotate(-90 70 70)" style="filter:drop-shadow(0 0 5px rgba(233,125,67,.7))" data-to="26.6"/>
+            <text x="70" y="69" text-anchor="middle" font-family="Avenir Next" font-weight="600" font-size="32" fill="#F5F2ED" class="count-up" data-to="209">0</text>
+            <text x="70" y="90" text-anchor="middle" font-size="10" fill="#8C9AA8">/ 226 天</text>
+          </svg>
+          <div>
+            <p class="label">ACTIVE DAYS · 有 AI 会话的天数</p>
+            <p style="font-size:21px;color:var(--paper);margin-top:8px;line-height:1.55">226 天里 209 天在用，<br>6 月起几乎一天没断。</p>
+            <div style="position:relative"><div class="heat" id="heat"></div><div class="scan"></div></div>
+            <div class="months" id="months"></div>
+            <p class="mute" style="font-size:12px;margin-top:8px">每一格是一天 · <span class="o">■</span> 有 AI 会话　<span style="color:#2E3D4D">■</span> 无</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="g3" style="gap:16px">
+          <div class="panel" data-in="up"><p class="label">MARKDOWN</p><p class="num" style="margin-top:10px"><span class="count-up" data-to="8900" data-sep="1">0</span><span class="o">+</span></p><p class="mute small">知识库文件</p></div>
+          <div class="panel" data-in="up"><p class="label">MEETINGS</p><p class="num" style="margin-top:10px"><span class="count-up" data-to="197">0</span></p><p class="mute small">沉淀的会议</p></div>
+          <div class="panel" data-in="up"><p class="label">CARDS</p><p class="num" style="margin-top:10px"><span class="count-up" data-to="1500" data-sep="1">0</span><span class="o">+</span></p><p class="mute small">知识卡</p></div>
+        </div>
+        <div class="panel" data-in="up">
+          <p class="label">HANDS-OFF</p>
+          <p style="font-size:20px;color:var(--paper);margin-top:8px">4 个月没亲手做 PPT、写公众号</p>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><span class="pill on"><b></b>PPT · AI 代做</span><span class="pill on"><b></b>公众号 · AI 代写</span></div>
+        </div>
+        <p class="punch" style="margin-top:6px" data-in="up">我们讲的每一条方法，<br>都先在自己身上跑过。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>口径：Codex / Claude Code / Antigravity 本机会话日志 · 知识库文件计数</span><span>01</span></div>
+</section>
+
+<!-- S3 个人 AGI -->
+<section id="s3" data-name="为什么是个人 AGI">
+  <div class="wrap split" style="grid-template-columns:.95fr 1.05fr">
+    <div>
+      <div class="eyebrow" data-in="up"><i></i>02 · 为什么个人 AGI 要现在开始学</div>
+      <h2 class="split-chars">个人 AGI 不是未来的事，<br>是今天在你电脑上<br>就能开始的事。</h2>
+      <div class="hero tilt" data-par="0.1" data-in="zoom" style="max-width:min(480px,52vh);margin-top:6px"><img src="assets/d_agi.png" alt=""></div>
+    </div>
+    <div>
+      <div class="g3" style="gap:14px">
+        <div class="panel" data-in="core" style="text-align:center;padding:18px"><p class="label">MODEL</p><p style="font-size:19px;color:var(--paper);margin-top:6px">大模型 · <span class="o">脑子</span></p><p class="mute small">随时可换</p></div>
+        <div class="panel hot" data-in="core" style="text-align:center;padding:18px"><p class="label">ARCHIVE</p><p style="font-size:19px;color:var(--paper);margin-top:6px">知识库 · <span class="o">档案室</span></p><p class="mute small">越用越厚，搬不走</p></div>
+        <div class="panel" data-in="core" style="text-align:center;padding:18px"><p class="label">AGENT</p><p style="font-size:19px;color:var(--paper);margin-top:6px">桌面 Agent · <span class="o">手脚</span></p><p class="mute small">直接动手干活</p></div>
+      </div>
+      <div class="g2" style="margin-top:16px;gap:14px">
+        <div class="panel" data-in="up"><h3><span class="o en">01</span>　条件今天就齐了</h3><p style="margin-top:8px;font-size:16px">AI 要变强，需要上下文和授权。企业里要等制度；在一个人的电脑上，今天就能同时满足。</p></div>
+        <div class="panel" data-in="up"><h3><span class="o en">02</span>　时间补不回来</h3><p style="margin-top:8px;font-size:16px">模型随时能换，知识库只能一天天积累。晚开始一年，就少一年的档案室。</p></div>
+        <div class="panel" data-in="up"><h3><span class="o en">03</span>　判断力正在被重新定价</h3><p style="margin-top:8px;font-size:16px">能把 AI 的 75 分初稿改到 95 分的人会被放大很多倍。判断力只能靠每天亲手用练出来。</p></div>
+        <div class="panel" data-in="up"><h3><span class="o en">04</span>　天花板是一号位的体感</h3><p style="margin-top:8px;font-size:16px">老板自己没用过，组织不会真的动。企业落地 AI，从一号位和骨干的个人 AI 化开始。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>个人级先行，企业级缓行。</span><span>02</span></div>
+</section>
+
+<!-- S4 三道门 -->
+<section id="s4" data-name="三道门">
+  <div class="wrap">
+    <div class="split" style="grid-template-columns:1fr 1fr;gap:30px">
+      <div>
+        <div class="eyebrow" data-in="up"><i></i>03 · 三道门</div>
+        <h2 class="split-chars">不空谈要不要用 AI，<br>只判断你今天<br>卡在哪道门。</h2>
+        <p class="punch" data-in="up">AI 只能在已有秩序上加速，<br>不能在混乱上创造秩序。</p>
+      </div>
+      <div class="hero tilt" data-par="0.12" data-in="zoom" style="max-width:min(440px,50vh);justify-self:center"><img src="assets/d_doors.png" alt=""></div>
+    </div>
+    <div class="g3" style="margin-top:10px">
+      <div class="panel hot" data-in="door">
+        <span class="pill on"><b></b>学堂带你跨过</span>
+        <p class="label" style="margin-top:16px">DOOR 01</p><h3 style="margin-top:4px">个人工作站</h3>
+        <p style="font-size:16px;margin-top:8px">一个人和 AI 配合起来，靠本地知识库和规则文件干活。</p>
+        <p class="quote">标志：新开空白窗口问「我是谁」，AI 答得上来。</p>
+      </div>
+      <div class="panel" data-in="door">
+        <span class="pill"><b></b>咨询陪企业走</span>
+        <p class="label" style="margin-top:16px">DOOR 02</p><h3 style="margin-top:4px">爆破小组</h3>
+        <p style="font-size:16px;margin-top:8px">一号位带 3–5 人，围绕一个原生业务卡点做到闭环。</p>
+        <p class="quote">标志：有可验收的业务结果。</p>
+      </div>
+      <div class="panel" data-in="door">
+        <span class="pill"><b></b>行业刚刚开始</span>
+        <p class="label" style="margin-top:16px">DOOR 03</p><h3 style="margin-top:4px">AI 原生组织</h3>
+        <p style="font-size:16px;margin-top:8px">围绕 AI 重新设计流程，不是把 AI 硬塞进旧流程。</p>
+        <p class="quote">标志：流程为 AI 重写。</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>孟德学堂</span><span>03</span></div>
+</section>
+
+<!-- S5 不一样 -->
+<section id="s5" data-name="哪里不一样">
+  <div class="wrap split" style="grid-template-columns:.9fr 1.1fr">
+    <div style="position:relative">
+      <div class="eyebrow" data-in="up"><i></i>04 · 和市面上的 AI 培训哪里不一样</div>
+      <div id="noise" style="position:relative">
+        <h2 class="split-chars">说实话，做有用的，<br><span class="o">强落地。</span></h2>
+      </div>
+      <div class="hero" data-par="0.08" data-in="zoom" style="max-width:480px;margin-top:20px"><img src="assets/d_scale.jpg" alt=""></div>
+    </div>
+    <div class="panel" data-in="up" style="padding:14px 30px">
+      <div class="cmp"><span class="l">讲师复述发布会、演示样例<s></s></span><span class="arr">→</span><span class="r">只讲自己每天在用的系统，现场用真实资料出活</span></div>
+      <div class="cmp"><span class="l">教工具按钮、背提示词<s></s></span><span class="arr">→</span><span class="r">讲清三层分离：工具换了，资产还在</span></div>
+      <div class="cmp"><span class="l">百人大课，台下拍照<s></s></span><span class="arr">→</span><span class="r">每场 ≤ 12 人，闭门，不让同行同场，人人带电脑</span></div>
+      <div class="cmp"><span class="l">以培训为入口卖一体机、卖系统<s></s></span><span class="arr">→</span><span class="r">先劝你别买，先让一号位自己用起来</span></div>
+      <div class="cmp"><span class="l">课后发作业群<s></s></span><span class="arr">→</span><span class="r">最后 15 分钟带走《你的下一步》，两周后回看</span></div>
+      <div class="cmp"><span class="l">讲全员上马、卖焦虑<s></s></span><span class="arr">→</span><span class="r">先讲边界：AI 备料，人拍板</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>孟德学堂</span><span>04</span></div>
+</section>
+
+<!-- S6 盲评 -->
+<section id="s6" data-name="四个模型盲评">
+  <div class="wrap split" style="grid-template-columns:.85fr 1.15fr;align-items:start">
+    <div>
+      <div class="eyebrow" data-in="up"><i></i>05 · 四个大模型的盲评</div>
+      <h2 class="split-chars">我们把自己的课，<br>交给模型打分。</h2>
+      <div class="g2" style="margin-top:30px;gap:12px">
+        <div class="panel" data-in="up" style="padding:16px 18px"><p class="label">BLIND</p><p style="color:var(--paper);margin-top:4px">去掉所有名字</p></div>
+        <div class="panel" data-in="up" style="padding:16px 18px"><p class="label">NO MEMORY</p><p style="color:var(--paper);margin-top:4px">空白会话，不联网</p></div>
+        <div class="panel" data-in="up" style="padding:16px 18px"><p class="label">SAME RUBRIC</p><p style="color:var(--paper);margin-top:4px">同一张评分表</p></div>
+        <div class="panel" data-in="up" style="padding:16px 18px"><p class="label">MUST CRITIQUE</p><p style="color:var(--paper);margin-top:4px">必须写出短板</p></div>
+      </div>
+      <div class="panel" data-in="up" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="label">三场手册 · 四模型平均分</p><span class="pill on"><b></b>取最高一份</span></div>
+        <div class="g3" style="margin-top:14px;gap:10px">
+          <div><p class="mute" style="font-size:13px">12-03 安徽分享</p><p class="num" style="font-size:34px;color:#B7C0C9"><span class="count-up" data-to="67.5" data-dec="1">0</span></p></div>
+          <div><p class="mute" style="font-size:13px">11-25 复金汇</p><p class="num" style="font-size:34px;color:#B7C0C9"><span class="count-up" data-to="72.1" data-dec="1">0</span></p></div>
+          <div><p class="o" style="font-size:13px">11-20 Masterland</p><p class="num o" style="font-size:34px"><span class="count-up" data-to="73.5" data-dec="1">0</span></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" data-in="up" style="margin-top:58px">
+      <p class="label" style="margin-bottom:6px">MASTERLAND 一日营手册 · 总分 / 100</p>
+      <div class="row"><div><p class="model">Gemini 4 Carbon</p><span class="pill on" style="margin-top:6px"><b></b>前 20%</span></div><div><div class="track"><div class="fill" data-to="80.5"></div><div class="knob" data-to="80.5"></div></div><p class="quote">「真诚扎实的单兵实战指南，但止于个人效率，未过企业合规门」</p></div><div class="sc"><span class="count-up" data-to="80.5" data-dec="1">0</span></div></div>
+      <div class="row"><div><p class="model">Gemini 4 Neon</p><span class="pill on" style="margin-top:6px"><b></b>前 20%</span></div><div><div class="track"><div class="fill" data-to="78.3"></div><div class="knob" data-to="78.3"></div></div><p class="quote">「少见硬核的个人 AI 实战课，但企业合规与工具落差是硬伤」</p></div><div class="sc"><span class="count-up" data-to="78.3" data-dec="1">0</span></div></div>
+      <div class="row"><div><p class="model">Claude Opus 5.5</p><span class="pill on" style="margin-top:6px"><b></b>前 20%</span></div><div><div class="track"><div class="fill" data-to="72"></div><div class="knob" data-to="72"></div></div><p class="quote">「个人知识库实操扎实、心法清醒，但合规缺位、证据偏自述」</p></div><div class="sc"><span class="count-up" data-to="72">0</span></div></div>
+      <div class="row"><div><p class="model">GPT-6.1</p><span class="pill" style="margin-top:6px"><b></b>中上游</span></div><div><div class="track"><div class="fill" data-to="63"></div><div class="knob" data-to="63"></div></div><p class="quote">「实操入门有料，事实纪律与企业治理不足」</p></div><div class="sc"><span class="count-up" data-to="63">0</span></div></div>
+      <p class="mute small" style="margin-top:14px">中上游那一票，和每个模型写下的短板，我们一起放在这里。</p>
+    </div>
+  </div>
+  <div class="foot"><span>2026-12-06 本机运行 · 三场十二份评审原文存档可索取</span><span>05</span></div>
+</section>
+
+<!-- S7 截图 -->
+<section id="s7" data-name="原文截图">
+  <div class="wrap split" style="grid-template-columns:.32fr .68fr;gap:44px">
+    <div>
+      <div class="eyebrow" data-in="up"><i></i>05 · 盲评原始输出</div>
+      <h2 class="split-chars">原文截图，<br>一字未改。</h2>
+      <p class="mute small" style="margin-top:22px" data-in="up">命令行原始输出的逐字节选：总分、市场分档、一句话总评，省略处已标注。模型运行时未录屏，按原文排成终端样式。</p>
+      <p class="small o" style="margin-top:14px" data-in="up">点击任一截图放大 →</p>
+    </div>
+    <div class="shots">
+      <img data-in="shot" src="assets/shots/gemini-4-carbon.png" alt="Gemini 4 Carbon 盲评原文">
+      <img data-in="shot" src="assets/shots/gemini-4-neon.png" alt="Gemini 4 Neon 盲评原文">
+      <img data-in="shot" src="assets/shots/claude-opus-5-5.png" alt="Claude Opus 5.5 盲评原文">
+      <img data-in="shot" src="assets/shots/gpt-6-1.png" alt="GPT-6.1 盲评原文">
+    </div>
+  </div>
+  <div class="foot"><span>孟德学堂</span><span>05</span></div>
+</section>
+
+<!-- S8 不足 -->
+<section id="s8" data-name="模型指出的不足">
+  <div class="wrap split" style="grid-template-columns:.8fr 1.2fr">
+    <div>
+      <div class="eyebrow" data-in="up"><i></i>06 · 模型指出的不足</div>
+      <h2 class="split-chars">扣分集中在三件事上，<br>都是政策与制度，<br>不是方法。</h2>
+      <p class="punch" data-in="up">在这些边界之内把事做成，<br>正是我们的长处。</p>
+    </div>
+    <div style="display:grid;gap:16px">
+      <div class="panel" data-in="right" style="display:grid;grid-template-columns:170px 1fr;gap:20px">
+        <div><span class="pill on"><b></b>课程定位</span><h3 style="margin-top:12px;font-size:24px">只讲个人</h3></div>
+        <div><p class="label">原因</p><p>一天的课只解决第一道门。</p><p class="label" style="margin-top:10px">我们怎么做</p><p style="color:var(--paper)">企业级落地交给孟德 AI 咨询：从岗位验证到场景攻坚。</p></div>
+      </div>
+      <div class="panel" data-in="right" style="display:grid;grid-template-columns:170px 1fr;gap:20px">
+        <div><span class="pill on"><b></b>工具政策</span><h3 style="margin-top:12px;font-size:24px">北美模型</h3></div>
+        <div><p class="label">原因</p><p>演示用最强的模型展示上限，国内网络有落差。</p><p class="label" style="margin-top:10px">我们怎么做</p><p style="color:var(--paper)">课上同时给国产路线：WorkBuddy、DeepSeek、Kimi、豆包。</p></div>
+      </div>
+      <div class="panel" data-in="right" style="display:grid;grid-template-columns:170px 1fr;gap:20px">
+        <div><span class="pill on"><b></b>企业制度</span><h3 style="margin-top:12px;font-size:24px">安全与合规</h3></div>
+        <div><p class="label">原因</p><p>录音授权、数据出境、公司电脑权限，取决于每家企业的制度。</p><p class="label" style="margin-top:10px">我们怎么做</p><p style="color:var(--paper)">练习一律用脱敏资料；讲清「本地存储不等于全程本地」；高保密企业另做企业版 API 或私有化评估。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>孟德学堂</span><span>06</span></div>
+</section>
+
+<!-- S9 推荐分 -->
+<section id="s9" data-name="推荐分 80.8">
+  <div class="wrap">
+    <div class="eyebrow" data-in="up"><i></i>06 · 撇开政策问题，值不值得听</div>
+    <h2 class="split-chars">排除这三项，看完整的一天：四个模型都推荐。</h2>
+    <div class="split" style="grid-template-columns:.9fr 1.1fr;gap:20px;margin-top:30px;align-items:stretch">
+      <div class="panel" data-in="up" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+        <div style="position:relative;width:min(300px,34vh)"><svg class="ring" viewBox="0 0 180 180" style="width:100%">
+          <circle cx="90" cy="90" r="72" fill="none" stroke="rgba(245,242,237,.08)" stroke-width="12"/>
+          <circle class="fg" cx="90" cy="90" r="72" fill="none" stroke="#E97D43" stroke-width="12" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4" transform="rotate(-90 90 90)" style="filter:drop-shadow(0 0 6px rgba(233,125,67,.7))" data-to="86.9"/>
+          <line x1="6" y1="90" x2="26" y2="90" stroke="#F5F2ED" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="90" y="118" text-anchor="middle" font-size="10" fill="#8C9AA8">平均推荐分</text>
+        </svg><canvas class="ptxt" data-text="80.8" data-fs="0.92" data-accent="0.14" style="position:absolute;left:14%;width:72%;top:33%;height:22%" aria-label="80.8"></canvas></div>
+        <p style="margin-top:16px;font-size:16px">把这场一日营发给学员的全部资料匿名后交给模型：上午手册、下午手册、术语说明、课堂发放的规则文件。</p>
+        <p style="margin-top:10px;font-size:16px;color:var(--paper)">只问一件事：<b>暂不考虑只讲个人、北美模型、安全合规，花一天时间、付同类课的中位数学费，值不值？</b></p>
+        <p class="mute" style="font-size:13px;margin-top:10px">虚线 ┄ 为推荐线：四个模型各自设在 70–75 分之间</p>
+      </div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="panel" data-in="up" style="padding-top:12px;padding-bottom:12px">
+          <div class="row"><p class="model">Gemini 4 Carbon</p><div><div class="track"><div class="th" style="left:75%"></div><div class="fill" data-to="85"></div><div class="knob" data-to="85"></div></div><p class="quote">「不贩卖焦虑，一天带走能落地的本地AI知识库与协作心法。」</p></div><div class="sc"><span class="count-up" data-to="85">0</span></div></div>
+          <div class="row"><p class="model">Gemini 4 Neon</p><div><div class="track"><div class="th" style="left:75%"></div><div class="fill" data-to="84"></div><div class="knob" data-to="84"></div></div><p class="quote">「不贩卖焦虑的务实实战课，一天带走可复用的个人AI知识库。」</p></div><div class="sc"><span class="count-up" data-to="84">0</span></div></div>
+          <div class="row"><p class="model">GPT-6.1</p><div><div class="track"><div class="th" style="left:75%"></div><div class="fill" data-to="80"></div><div class="knob" data-to="80"></div></div><p class="quote">「推荐入门者带真实任务来，带走工作流并练会验收。」</p></div><div class="sc"><span class="count-up" data-to="80">0</span></div></div>
+          <div class="row"><p class="model">Claude Opus 5.5</p><div><div class="track"><div class="th" style="left:70%"></div><div class="fill" data-to="74"></div><div class="knob" data-to="74"></div></div><p class="quote">「能带走一套好用的知识库和提示词，故事与天梯听听就好。」</p></div><div class="sc"><span class="count-up" data-to="74">0</span></div></div>
+        </div>
+        <div class="panel" data-in="up">
+          <p class="label">仍需改进 · 照单全收</p>
+          <p style="font-size:16px;margin-top:8px">① 下午内容太满，几个高价值场景停在演示，缺少照着做的步骤</p>
+          <p style="font-size:16px;margin-top:4px">② 讲者的个人数据和行业判断偏多，需要学员自己甄别</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>第三轮提问原文与回答存档可索取</span><span>06</span></div>
+</section>
+
+<!-- S10 适合谁 -->
+<section id="s10" data-name="适合谁">
+  <div class="wrap split" style="grid-template-columns:.8fr 1.2fr">
+    <div>
+      <div class="eyebrow" data-in="up"><i></i>07 · 适合谁，不适合谁</div>
+      <h2 class="split-chars">宁愿先劝退，<br>也不让你带着<br>错误预期来。</h2>
+      <div class="hero tilt" data-par="0.1" data-in="zoom" style="max-width:400px;margin-top:6px"><img src="assets/d_filter.png" alt=""></div>
+    </div>
+    <div class="g2">
+      <div class="panel hot" data-in="left">
+        <span class="pill on"><b></b>适合</span>
+        <ul class="lst">
+          <li>考虑采购 AI 系统的老板和一号位，想先有体感再拍板</li>
+          <li>以写方案、出内容为主的顾问、培训师、策划、售前</li>
+          <li>用过豆包、DeepSeek，还没让 AI 住进电脑的职场中层</li>
+          <li>企业里的 AI 种子用户，要先跑通再推广</li>
+          <li>有稳定客户的一人公司和小团队主理人</li>
+        </ul>
+      </div>
+      <div class="panel" data-in="right">
+        <span class="pill"><b></b>不适合</span>
+        <ul class="lst no">
+          <li>想听 AI 趋势和通识科普的人</li>
+          <li>想一次课就全员会用、马上降本 X% 的人</li>
+          <li>一号位不出面，却想做组织级改造的企业</li>
+          <li>资料没法脱敏、电脑不能装软件的涉密岗位</li>
+          <li>已经重度使用 Agent 的技术人员</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>综合四个模型的判断与我们的五条业务红线</span><span>07</span></div>
+</section>
+
+<!-- S11 未来式 -->
+<section id="s11" data-name="我们的未来式">
+  <div class="wrap split" style="grid-template-columns:.8fr 1.2fr;align-items:start">
+    <div>
+      <div class="eyebrow" data-in="up"><i></i>08 · 我们的未来式</div>
+      <h2 class="split-chars">一条路，四个站点，<br>和一群正在<br>加入的伙伴。</h2>
+      <div class="hero tilt" data-par="0.1" data-in="zoom" style="max-width:380px;margin-top:10px"><div class="beam"></div><img src="assets/d_lighthouse.png" alt=""></div>
+    </div>
+    <div>
+      <div class="panel" data-in="up" style="padding:20px 28px">
+        <div class="stations">
+          <div class="rail"><i></i></div>
+          <div class="st"><span class="dot"></span><b>孟德学堂</b><p>认知破冰：闭门小课、老板研习营、大课<small>带你跨过第一道门</small></p></div>
+          <div class="st"><span class="dot"></span><b>孟德 AI 咨询</b><p>诊断与轻 FDE：问诊 → 岗位验证 → 场景攻坚<small>不长期驻场、不背研发重资产，顾问带前线工程师，在约定周期内交付可验收的结果</small></p></div>
+          <div class="st"><span class="dot"></span><b>一臂</b><p>联合交付伙伴<small>企业营销场景，一个月内可验收交付</small></p></div>
+          <div class="st"><span class="dot"></span><b>生态外延</b><p>私有部署与大型系统<small>交给生态伙伴实施，我们把关顶层设计与验收</small></p></div>
+        </div>
+      </div>
+      <div class="g4" style="margin-top:16px;gap:12px">
+        <div class="panel" data-in="up" style="padding:16px"><p class="label">NIGHT TALK</p><p style="color:var(--paper);margin-top:4px">AI 夜话</p><p class="mute" style="font-size:13px">与 DIALOGS 联合</p></div>
+        <div class="panel" data-in="up" style="padding:16px"><p class="label">MASTER CLASS</p><p style="color:var(--paper);margin-top:4px">大课 · 预演日</p><p class="mute" style="font-size:13px">与 Masterland 联合</p></div>
+        <div class="panel" data-in="up" style="padding:16px"><p class="label">CAMPUS</p><p style="color:var(--paper);margin-top:4px">商学院场</p><p class="mute" style="font-size:13px">上财 iMBA · 复金汇 · 上大 MBA</p></div>
+        <div class="panel" data-in="up" style="padding:16px;border-style:dashed;border-color:rgba(233,125,67,.5)"><p class="label o">NEXT</p><p style="color:var(--paper);margin-top:4px">下一位伙伴</p><p class="mute" style="font-size:13px">只看一件事：是不是真的在用</p></div>
+      </div>
+      <div style="margin-top:34px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
+        <canvas class="ptxt" data-text="成为 AI 时代的灯塔。" data-align="left" data-fs="0.72" data-accent="0.1" data-font='600 {s}px "PingFang SC","Avenir Next",sans-serif' style="flex:1;height:76px;min-width:0" aria-label="成为 AI 时代的灯塔。"></canvas>
+        <img src="assets/logo_light.png" style="height:24px" alt="" data-in="up">
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>孟德 AI 咨询 · 孟德学堂</span><span>公众号：卧龙孟德</span></div>
+</section>
+
+<script src="assets/gsap.min.js"></script>
+<script>
+(function(){
+const reduce = false; // 飞书 App 内置浏览器会继承系统「减少动态效果」，动效是这页的主体，始终播放
+const fine = matchMedia('(pointer: fine)').matches;
+const hasG = typeof gsap !== 'undefined';
+if(hasG && !reduce) document.documentElement.classList.add('js');
+if(fine && !reduce) document.documentElement.classList.add('fx-cursor');
+const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+const secs = $$('section');
+
+/* ===== 活跃热力图：2026-04-20 起 33 周 ===== */
+(function(){
+  const off = new Set(['2026-04-27','2026-04-28','2026-04-29','2026-04-30','2026-05-01','2026-05-02','2026-05-03','2026-05-04','2026-05-06','2026-05-07','2026-05-17','2026-05-20','2026-05-24','2026-05-26','2026-05-27','2026-05-28','2026-11-20']);
+  const heat=$('#heat'), months=$('#months');
+  const start=new Date(2026,3,20), first=new Date(2026,3,25), last=new Date(2026,11,6);
+  const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  let html='', mh='', lastM=-1;
+  for(let w=0;w<33;w++){
+    for(let d=0;d<7;d++){
+      const dt=new Date(start); dt.setDate(start.getDate()+w*7+d);
+      if(dt<first||dt>last){html+='<i class="pad"></i>';continue}
+      html+='<i class="'+(off.has(fmt(dt))?'':'on')+'" title="'+fmt(dt)+'"></i>';
+    }
+    const mdt=new Date(start); mdt.setDate(start.getDate()+w*7+6);
+    const m=mdt.getMonth(); mh+='<span>'+(m!==lastM&&mdt.getDate()<=7?(m+1)+'月':'')+'</span>'; if(mdt.getDate()<=7) lastM=m;
+  }
+  heat.innerHTML=html; months.innerHTML=mh;
+})();
+
+/* ===== 标题拆字 ===== */
+$$('.split-chars').forEach(el=>{
+  const walk=n=>{
+    [...n.childNodes].forEach(c=>{
+      if(c.nodeType===3){
+        const f=document.createDocumentFragment();
+        let prev=null;
+        [...c.textContent].forEach(ch=>{
+          if(prev&&'，。：；、？！）」,.'.includes(ch)&&!/[0-9]/.test(prev.textContent)){prev.textContent+=ch;return}
+          const s=document.createElement('span');s.className='c';s.textContent=ch;if(ch===' ')s.style.width='.3em';f.appendChild(s);prev=s});
+        c.replaceWith(f);
+      }else if(c.nodeType===1 && !c.classList.contains('glass') && !c.classList.contains('glint') && c.tagName!=='BR') walk(c);
+    });
+  };
+  walk(el);
+});
+
+/* ===== 导航点 ===== */
+const dots=$('#dots');
+secs.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.innerHTML='<span>'+s.dataset.name+'</span>';dots.appendChild(a)});
+const dotEls=$$('a',dots);
+
+/* ===== 光标：点 + 拖尾环 + 磁吸 ===== */
+let mx=innerWidth/2,my=innerHeight/2, rx=mx, ry=my, hasMouse=false;
+const cDot=$('#cdot'), cRing=$('#cring');
+addEventListener('pointermove',e=>{
+  mx=e.clientX;my=e.clientY; if(e.pointerType==='mouse')hasMouse=true;
+  document.documentElement.style.setProperty('--mx',mx+'px');document.documentElement.style.setProperty('--my',my+'px');
+  const p=e.target.closest&&e.target.closest('.panel');
+  if(p){const r=p.getBoundingClientRect();p.style.setProperty('--px',(e.clientX-r.left)+'px');p.style.setProperty('--py',(e.clientY-r.top)+'px')}
+  const hot=e.target.closest&&e.target.closest('a,.panel,.shots img,canvas.ptxt,.pill');
+  cRing.classList.toggle('big',!!hot);
+},{passive:true});
+
+/* 卡片 3D 磁吸倾斜（入场动画结束后才接管） */
+if(hasG&&!reduce&&fine){
+  $$('.panel').forEach(p=>{
+    p.addEventListener('pointermove',e=>{
+      if(!p._ready)return;
+      const r=p.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      const k=r.width>500?2.5:6;
+      gsap.to(p,{rotateY:x*k,rotateX:-y*k,transformPerspective:900,duration:.5,ease:'power2.out',overwrite:'auto'});
+    });
+    p.addEventListener('pointerleave',()=>{if(p._ready)gsap.to(p,{rotateX:0,rotateY:0,duration:.8,ease:'elastic.out(1,.5)'})});
+  });
+}
+
+/* ===== 星点场：滚动越快拉得越长；穿门时加速 ===== */
+const cv=$('#stars'), cx=cv.getContext('2d');
+let W,H,stars=[],vel=0,lastY=scrollY,warp=0;
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+  stars=Array.from({length:Math.round(innerWidth*innerHeight/7000)},()=>({x:(Math.random()-.5)*W,y:(Math.random()-.5)*H,z:Math.random()*0.9+0.1,o:Math.random()<.1}))}
+size();addEventListener('resize',size);
+function drawStars(){
+  cx.clearRect(0,0,W,H);
+  const k=Math.min(Math.abs(vel)*0.06+warp,40);
+  for(const s of stars){
+    s.z-= reduce?0:(0.0006+k*0.0009);
+    if(s.z<=0.05){s.z=1;s.x=(Math.random()-.5)*W;s.y=(Math.random()-.5)*H}
+    const sx=W/2+s.x/s.z*0.5, sy=H/2+s.y/s.z*0.5;
+    const px=W/2+s.x/(s.z+0.02*k)*0.5, py=H/2+s.y/(s.z+0.02*k)*0.5;
+    const a=Math.min(1,(1-s.z)*0.9)*0.75;
+    cx.strokeStyle=s.o?'rgba(233,125,67,'+a+')':'rgba(245,242,237,'+a*0.6+')';
+    cx.lineWidth=(1-s.z)*2*devicePixelRatio+0.3;
+    cx.beginPath();cx.moveTo(px,py);cx.lineTo(sx+0.1,sy+0.1);cx.stroke();
+  }
+}
+
+/* ===== 粒子组字（可被鼠标推开，点击炸散再重组） ===== */
+class PText{
+  constructor(cvs){
+    this.c=cvs; this.x=cvs.getContext('2d'); this.text=cvs.dataset.text; this.on=false; this.ps=[];
+    this.font=cvs.dataset.font||'600 {s}px "Avenir Next","PingFang SC",sans-serif';
+    this.fs=+cvs.dataset.fs||0.6; this.accent=+(cvs.dataset.accent||0.12);
+    this.layout(); addEventListener('resize',()=>this.layout());
+    cvs.addEventListener('click',()=>this.burst());
+  }
+  layout(){
+    const r=this.c.getBoundingClientRect(), d=devicePixelRatio;
+    if(!r.width)return;
+    this.c.width=r.width*d; this.c.height=r.height*d; this.d=d;
+    const o=document.createElement('canvas'); o.width=this.c.width; o.height=this.c.height;
+    const g=o.getContext('2d'); const size=Math.round(this.c.height*this.fs);
+    g.font=this.font.replace('{s}',size); g.fillStyle='#fff'; g.textBaseline='middle';
+    const al=this.c.dataset.align||'center';
+    g.textAlign=al; g.fillText(this.text, al==='left'?0:o.width/2, o.height/2);
+    const img=g.getImageData(0,0,o.width,o.height).data, gap=Math.max(2,Math.round(size/38))*1;
+    const pts=[];
+    for(let y=0;y<o.height;y+=gap)for(let x=0;x<o.width;x+=gap){if(img[(y*o.width+x)*4+3]>140)pts.push([x,y])}
+    const old=this.ps;
+    this.ps=pts.map((p,i)=>{
+      const q=old[i]||{x:Math.random()*o.width,y:Math.random()*o.height*3-o.height,vx:0,vy:0};
+      return {x:q.x,y:q.y,vx:q.vx,vy:q.vy,tx:p[0],ty:p[1],r:gap*0.42,hot:Math.random()<this.accent,delay:Math.random()*40};
+    });
+    this.gap=gap; this.t=0;
+  }
+  start(){this.on=true;this.t=0}
+  burst(){for(const p of this.ps){const a=Math.random()*Math.PI*2,s=8+Math.random()*26;p.vx=Math.cos(a)*s*this.d;p.vy=Math.sin(a)*s*this.d;p.delay=10+Math.random()*30}this.t=0}
+  tick(){
+    if(!this.on)return;
+    const g=this.x, r=this.c.getBoundingClientRect();
+    if(r.bottom<0||r.top>innerHeight)return;
+    const mxl=(mx-r.left)*this.d, myl=(my-r.top)*this.d, R=70*this.d;
+    g.clearRect(0,0,this.c.width,this.c.height);
+    this.t++;
+    for(const p of this.ps){
+      if(this.t>p.delay){p.vx+=(p.tx-p.x)*0.045;p.vy+=(p.ty-p.y)*0.045}
+      const dx=p.x-mxl, dy=p.y-myl, dd=dx*dx+dy*dy;
+      if(hasMouse&&dd<R*R){const f=(1-Math.sqrt(dd)/R)*6;const l=Math.sqrt(dd)||1;p.vx+=dx/l*f;p.vy+=dy/l*f}
+      p.vx*=0.84;p.vy*=0.84;p.x+=p.vx;p.y+=p.vy;
+      g.fillStyle=p.hot?'#E97D43':'rgba(245,242,237,.95)';
+      g.fillRect(p.x-p.r,p.y-p.r,p.r*2.2,p.r*2.2);
+    }
+  }
+}
+const ptexts=$$('canvas.ptxt').map(c=>new PText(c));
+
+/* ===== 乱码解码（英文标签、模型名） ===== */
+const GLY='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*<>/';
+$$('.label,.model,.eyebrow').forEach(el=>{
+  [...el.childNodes].forEach(n=>{ if(n.nodeType===3&&/[A-Za-z0-9]/.test(n.textContent)){const s=document.createElement('span');s.className='scr';s.textContent=n.textContent;n.replaceWith(s)} });
+});
+function scramble(el,dur=900){
+  const fin=el.dataset.fin||(el.dataset.fin=el.textContent); const t0=performance.now();
+  (function f(now){
+    const p=clamp((now-t0)/dur,0,1); let out='';
+    for(let i=0;i<fin.length;i++){const ch=fin[i]; out+= (/[A-Za-z0-9]/.test(ch)&&i/fin.length>p)?GLY[(Math.random()*GLY.length)|0]:ch}
+    el.textContent=out; if(p<1)requestAnimationFrame(f);
+  })(t0);
+}
+
+/* ===== 主循环 ===== */
+const s1=$('#s1'), fly=$('#s1 .fly'), cvText=$('#s1 .cv-text'), flood=$('#s1 .flood'), fadeEl=$('#s1 .fade'), cue=$('#s1 .cue'), heroS1=$('#s1 .hero');
+const heroes=$$('.hero[data-par]');
+const wraps=secs.slice(1).map(s=>[s,$('.wrap',s)]);
+let ready=false;
+function loop(){
+  const y=scrollY; vel=vel*0.85+(y-lastY)*0.15; lastY=y;
+  const vh=innerHeight, max=document.documentElement.scrollHeight-vh;
+  $('#bar').style.transform='scaleX('+(max?y/max:0)+')';
+  const tx=(mx/innerWidth-.5), ty=(my/innerHeight-.5);
+
+  /* 封面穿门：镜头推进门洞，暖光灌满全屏，再落回暗幕 */
+  if(!reduce){
+    const r=s1.getBoundingClientRect(), p=clamp(-r.top/(r.height-vh),0,1);
+    warp=Math.sin(Math.PI*p)*18;
+    const hr=heroS1.getBoundingClientRect();
+    const ox=hr.left+hr.width*0.42, oy=hr.top+hr.height*0.46;
+    const mv=sm(0,0.55,p), sc=1+26*Math.pow(p,2.4);
+    fly.style.transform='translate('+((vh?innerWidth/2-ox:0)*mv)+'px,'+((vh/2-oy)*mv)+'px) scale('+sc+') rotateY('+(tx*10*(1-p))+'deg) rotateX('+(-ty*10*(1-p))+'deg)';
+    fly.style.opacity=1-sm(0.82,0.96,p);
+    if(ready){cvText.style.opacity=1-sm(0,0.28,p);cvText.style.transform='translateX('+(-p*260)+'px)';cvText.style.filter='blur('+(sm(0,0.3,p)*14)+'px)'}
+    flood.style.transform='scale('+(sm(0.3,0.72,p)*(1-sm(0.84,1,p)))+')';
+    cue.style.opacity=ready?1-sm(0,0.08,p):0;
+  }
+
+  /* 段落景深：滚出时后退、变暗、虚化 */
+  if(!reduce) wraps.forEach(([s,w])=>{
+    const r=s.getBoundingClientRect(); if(r.bottom<0||r.top>vh)return;
+    const q=clamp((-r.top/vh-0.3)/0.7,0,1);
+    w.style.transform=q?'scale('+(1-q*0.06)+') translateY('+(q*50)+'px)':'';
+    w.style.opacity=1-q*0.8;
+  });
+
+  heroes.forEach(h=>{
+    const r=h.getBoundingClientRect(); if(r.bottom<-200||r.top>vh+200) return;
+    const p=(r.top+r.height/2-vh/2)/vh, par=+h.dataset.par, img=h.querySelector('img');
+    img.style.transform='translateY('+(p*par*-260)+'px) rotateY('+(tx*10)+'deg) rotateX('+(-ty*10)+'deg)';
+  });
+
+  let cur=0; secs.forEach((s,i)=>{const r=s.getBoundingClientRect(); if(r.top<vh*0.5)cur=i});
+  dotEls.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  $('#cur').textContent=String(cur+1).padStart(2,'0');
+
+  rx+=(mx-rx)*0.18; ry+=(my-ry)*0.18;
+  cDot.style.transform='translate('+mx+'px,'+my+'px)'; cRing.style.transform='translate('+rx+'px,'+ry+'px)';
+
+  drawStars(); ptexts.forEach(p=>p.tick());
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ===== 键盘翻页 ===== */
+addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key))return;
+  e.preventDefault();
+  let cur=dotEls.findIndex(d=>d.classList.contains('on'));
+  cur+= (e.key==='ArrowUp'||e.key==='PageUp')?-1:1;
+  cur=clamp(cur,0,secs.length-1);
+  secs[cur].scrollIntoView({behavior:'smooth'});
+});
+
+/* ===== 截图放大 ===== */
+const lb=$('#lb');
+$$('.shots img').forEach(i=>i.addEventListener('click',()=>{lb.querySelector('img').src=i.src;lb.classList.add('on')}));
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+
+/* ===== 数字滚动 ===== */
+function countUp(el,dur=1.6,ease='power3.out'){
+  const to=+el.dataset.to, dec=+(el.dataset.dec||0), sep=el.dataset.sep;
+  const f=v=>{let s=v.toFixed(dec);if(sep)s=Number(s).toLocaleString('en-US');return s};
+  if(!hasG||reduce){el.textContent=f(to);return}
+  const o={v:0}; gsap.to(o,{v:to,duration:dur,ease,onUpdate:()=>el.textContent=f(o.v)});
+}
+function finalState(sec){
+  $$('.count-up',sec).forEach(el=>countUp(el));
+  $$('.ring .fg',sec).forEach(c=>c.setAttribute('stroke-dashoffset',c.dataset.to));
+  $$('.fill',sec).forEach(f=>f.style.width=f.dataset.to+'%');
+  $$('.knob',sec).forEach(k=>k.style.left=k.dataset.to+'%');
+  $$('.th',sec).forEach(t=>t.style.opacity=1);
+  $$('.cmp s',sec).forEach(s=>s.style.transform='scaleX(1)');
+  $$('.st',sec).forEach(s=>s.classList.add('lit'));
+  $$('.rail i',sec).forEach(r=>r.style.transform='scaleY(1)');
+}
+if(!hasG||reduce){$('#loader').remove();ptexts.forEach(p=>{p.ps.forEach(q=>{q.x=q.tx;q.y=q.ty});p.start()});ready=true;secs.forEach(finalState);return}
+
+/* ===== 段入场时间线 ===== */
+const E='expo.out';
+function titleIn(sec,tl,at=0){
+  $$('.split-chars',sec).forEach((h,hi)=>{
+    const cs=$$('.c',h);
+    tl.fromTo(cs,{opacity:0,yPercent:80,rotateX:-90,filter:'blur(10px)'},{opacity:1,yPercent:0,rotateX:0,filter:'blur(0px)',duration:1.1,ease:E,stagger:0.03},at+hi*0.5);
+    const g=$('.glass',h), gl=$('.glint',h);
+    if(g){
+      tl.fromTo(g,{left:'-30%',opacity:1},{left:'100%',duration:1.3,ease:'power2.inOut'},at+0.7);tl.to(g,{opacity:0,duration:.3},'>-0.3');
+      tl.fromTo(gl,{left:'-5%',top:'40%',opacity:0},{left:'98%',top:'30%',opacity:1,duration:1.4,ease:'power2.inOut'},at+0.85);
+      tl.to(gl,{opacity:0,duration:.4},'>-0.2');
+    }
+  });
+  $$('.scr',sec).forEach(s=>tl.add(()=>scramble(s,800+Math.random()*500),at+0.2));
+}
+function generic(sec,tl,at){
+  $$('[data-in]',sec).forEach((el,i)=>{
+    const t=el.dataset.in, d=at+0.08*i;
+    if(t==='up') tl.fromTo(el,{opacity:0,y:50,filter:'blur(6px)'},{opacity:1,y:0,filter:'blur(0px)',duration:1,ease:E},d);
+    else if(t==='zoom') tl.fromTo(el,{opacity:0,scale:.75,filter:'blur(18px)'},{opacity:1,scale:1,filter:'blur(0px)',duration:1.6,ease:E},at-0.2);
+    else if(t==='left') tl.fromTo(el,{opacity:0,x:-70},{opacity:1,x:0,duration:1.1,ease:E},d);
+    else if(t==='right') tl.fromTo(el,{opacity:0,x:90},{opacity:1,x:0,duration:1.1,ease:E},d);
+  });
+}
+function slide(sec,tl,at){
+  $$('.row',sec).forEach((r,i)=>{
+    const f=$('.fill',r),k=$('.knob',r);
+    tl.to(f,{width:f.dataset.to+'%',duration:1.4,ease:'power3.out'},at+i*0.15);
+    tl.fromTo(k,{left:'0%',scale:0},{left:k.dataset.to+'%',scale:1,duration:1.4,ease:'power3.out'},at+i*0.15);
+  });
+}
+const build={
+  s1(sec,tl){titleIn(sec,tl,0.1);generic(sec,tl,0.5);tl.add(()=>{ready=true},2.2)},
+  s2(sec,tl){
+    titleIn(sec,tl);generic(sec,tl,0.4);
+    tl.to($('.ring .fg',sec),{attr:{'stroke-dashoffset':26.6},duration:2,ease:'power3.inOut'},0.8);
+    $$('.count-up',sec).forEach(el=>tl.add(()=>countUp(el,el.closest('svg')?2:1.8,el.closest('svg')?'power3.inOut':'power3.out'),0.8));
+    tl.fromTo($$('.heat i:not(.pad)',sec),{scale:0,opacity:0},{scale:1,opacity:1,duration:.4,ease:'back.out(3)',stagger:{amount:1.6}},0.9);
+    tl.fromTo($('.scan',sec),{left:'0%',opacity:0},{left:'100%',opacity:1,duration:1.6,ease:'none'},0.9);
+    tl.to($('.scan',sec),{opacity:0,duration:.3},2.4);
+  },
+  s3(sec,tl){
+    titleIn(sec,tl);
+    const cores=$$('[data-in=core]',sec);
+    tl.fromTo(cores,{opacity:0,scale:.4,x:(i)=>(1-i)*160,rotateY:(i)=>(1-i)*60},{opacity:1,scale:1,x:0,rotateY:0,duration:1.3,ease:'back.out(1.4)',stagger:.08},0.6);
+    generic(sec,tl,0.9);
+  },
+  s4(sec,tl){
+    titleIn(sec,tl);generic(sec,tl,0.4);
+    tl.fromTo($$('[data-in=door]',sec),{opacity:0,rotateY:-80,transformOrigin:'0% 50%',transformPerspective:900},{opacity:1,rotateY:0,duration:1.4,ease:E,stagger:.2},0.9);
+    tl.fromTo($('[data-in=door]',sec),{boxShadow:'0 0 0 rgba(233,125,67,0)'},{boxShadow:'0 0 70px -6px rgba(233,125,67,.6)',duration:1,yoyo:true,repeat:1},2.3);
+  },
+  s5(sec,tl){
+    const noise=$('#noise'); const words=['发布会解读','提示词大全','百人大课','一体机','AI 全员上马','降本 80%','卖焦虑','课后作业群','工具按钮','演示样例','三天速成','万能模板','颠覆','风口','10 倍效率','躺赚'];
+    const chips=words.map(w=>{const c=document.createElement('span');c.className='chip';c.textContent=w;noise.appendChild(c);return c});
+    tl.set(chips,{xPercent:-50,yPercent:-50});
+    tl.fromTo(chips,{opacity:0,x:()=>gsap.utils.random(-80,780),y:()=>gsap.utils.random(-240,300),rotate:()=>gsap.utils.random(-16,16),scale:.6},{opacity:1,scale:1,duration:.5,ease:'back.out(2)',stagger:.045},0);
+    tl.to(chips,{x:()=>gsap.utils.random(-6,6),y:()=>gsap.utils.random(-6,6),duration:.08,repeat:5,yoyo:true,ease:'none'},0.85);
+    tl.to(chips,{x:0,y:0,scale:.2,opacity:0,rotate:0,duration:.55,ease:'power4.in',stagger:{each:.02,from:'random'}},1.25);
+    titleIn(sec,tl,1.6);generic(sec,tl,1.8);
+    $$('.cmp',sec).forEach((r,i)=>{
+      const d=2.2+i*0.22;
+      tl.fromTo($('.l',r),{opacity:0,x:-20},{opacity:1,x:0,duration:.5},d);
+      tl.to($('s',r),{scaleX:1,duration:.45,ease:'power2.inOut'},d+0.3);
+      tl.fromTo($('.arr',r),{opacity:0,x:-14},{opacity:1,x:0,duration:.4},d+0.55);
+      tl.fromTo($('.r',r),{opacity:0,x:24,filter:'blur(6px)'},{opacity:1,x:0,filter:'blur(0px)',duration:.7,ease:E},d+0.6);
+    });
+  },
+  s6(sec,tl){
+    titleIn(sec,tl);generic(sec,tl,0.4);
+    $$('.count-up',sec).forEach(el=>tl.add(()=>countUp(el,1.6),0.9+(el.closest('.row')?0.4:0)));
+    slide(sec,tl,1.3);
+  },
+  s7(sec,tl){
+    titleIn(sec,tl);generic(sec,tl,0.3);
+    tl.fromTo($$('[data-in=shot]',sec),{opacity:0,y:160,z:-400,rotateX:45,rotateZ:(i)=>[-8,6,-5,7][i],scale:.8},{opacity:1,y:0,z:0,rotateX:0,rotateZ:0,scale:1,duration:1.5,ease:E,stagger:.14},0.5);
+  },
+  s8(sec,tl){titleIn(sec,tl);generic(sec,tl,0.5)},
+  s9(sec,tl){
+    titleIn(sec,tl);generic(sec,tl,0.4);
+    tl.to($('.ring .fg',sec),{attr:{'stroke-dashoffset':86.9},duration:2.2,ease:'power3.inOut'},0.8);
+    $$('.count-up',sec).forEach(el=>tl.add(()=>countUp(el,1.4),1.4));
+    $$('canvas.ptxt',sec).forEach(c=>tl.add(()=>ptexts.find(p=>p.c===c).start(),0.9));
+    tl.to($$('.th',sec),{opacity:1,duration:.5,stagger:.1},1.2);
+    slide(sec,tl,1.4);
+  },
+  s10(sec,tl){
+    titleIn(sec,tl);generic(sec,tl,0.4);
+    tl.fromTo($$('.lst li',sec),{opacity:0,x:-16},{opacity:1,x:0,duration:.5,stagger:.06,ease:E},1);
+  },
+  s11(sec,tl){
+    titleIn(sec,tl);generic(sec,tl,0.4);
+    tl.to($('.rail i',sec),{scaleY:1,duration:2,ease:'power2.inOut'},0.9);
+    $$('.st',sec).forEach((s,i)=>{
+      tl.fromTo(s,{opacity:0,x:30},{opacity:1,x:0,duration:.6,ease:E},0.9+i*0.45);
+      tl.add(()=>s.classList.add('lit'),1.1+i*0.45);
+    });
+    $$('canvas.ptxt',sec).forEach(c=>tl.add(()=>ptexts.find(p=>p.c===c).start(),2.4));
+  }
+};
+
+const played=new WeakSet();
+function play(sec){
+  if(played.has(sec))return; played.add(sec);
+  const tl=gsap.timeline({onComplete:()=>$$('.panel',sec).forEach(p=>p._ready=true)});
+  (build[sec.id]||((s,t)=>{titleIn(s,t);generic(s,t,.4)}))(sec,tl);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  if(e.target.id==='s1'&&!loaderDone)return;
+  play(e.target);
+}),{threshold:0.2});
+
+/* ===== 开场加载：按真实图片加载进度计数，再上下裂幕 ===== */
+let loaderDone=false;
+const imgs=$$('img'), total=imgs.length; let n=0;
+const pct=$('#lpct'), lbar=$('#lbar');
+const prog={v:0};
+function bump(){n++;gsap.to(prog,{v:n/total*100,duration:.4,onUpdate:()=>{pct.textContent=String(Math.round(prog.v)).padStart(3,'0');lbar.style.transform='scaleX('+prog.v/100+')'}})}
+imgs.forEach(i=>{if(i.complete)bump();else{i.addEventListener('load',bump,{once:true});i.addEventListener('error',bump,{once:true})}});
+const finish=()=>{
+  if(loaderDone)return; loaderDone=true;
+  gsap.timeline()
+    .to(prog,{v:100,duration:.5,onUpdate:()=>{pct.textContent=String(Math.round(prog.v)).padStart(3,'0');lbar.style.transform='scaleX('+prog.v/100+')'}})
+    .to('#loader .lmid',{opacity:0,y:-20,duration:.4})
+    .to('#loader .lt',{yPercent:-100,duration:1,ease:'expo.inOut'},'<0.1')
+    .to('#loader .lb2',{yPercent:100,duration:1,ease:'expo.inOut'},'<')
+    .add(()=>{play(s1)},'<0.35')
+    .set('#loader',{display:'none'});
+};
+Promise.race([Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),new Promise(r=>setTimeout(r,4000))]).then(()=>setTimeout(finish,500));
+secs.forEach(s=>io.observe(s));
+})();
+
+</script>
+</body>
+</html>
