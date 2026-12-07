@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ECE7DF">
+<title>孟德学堂 · 先看清你卡在哪道门</title>
+<style>
+:root{
+  /* 基底：温润羊绒纸白 × 软陶新拟物同色系 */
+  --canvas:#DDD6CA;
+  --bg:#ECE7DF;
+  --paper-hi:#F5F1EA;
+  --paper-mid:#E6DFD4;
+  --paper-deep:#DAD1C3;
+  /* 孟德品牌主色（立体纸艺核心撞色层） */
+  --navy:#223344;
+  --navy-mid:#33495E;
+  --navy-soft:#5A6D80;
+  --orange:#E5753C;
+  --orange-bright:#F08C56;
+  --orange-deep:#C55A24;
+  --ink:#223344;
+  --ink-body:#3A4A5A;
+  --ink-mute:#6E7D8B;
+  --ink-dim:#8D98A3;
+  /* 新拟物同色软影 */
+  --light:rgba(255,253,249,.92);
+  --shade:rgba(154,142,126,.36);
+  --shade-deep:rgba(136,123,107,.46);
+  --neu-out:-6px -6px 14px var(--light), 7px 7px 16px var(--shade);
+  --neu-out-sm:-4px -4px 9px var(--light), 5px 5px 11px var(--shade);
+  --neu-in:inset 4px 4px 9px rgba(154,142,126,.4), inset -4px -4px 9px var(--light);
+  --neu-well:inset 6px 6px 14px rgba(140,128,112,.45), inset -6px -6px 14px var(--light);
+  /* 立体纸艺微距阴影 */
+  --cut-shadow:0 10px 22px -10px rgba(34,51,68,.22), 0 3px 6px -2px rgba(34,51,68,.12);
+  --en:-apple-system,"SF Pro Display","Avenir Next","Helvetica Neue",sans-serif;
+  --zh:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;background:var(--canvas);font-size:16px}
+body{
+  font-family:var(--zh);
+  color:var(--ink-body);
+  background:var(--canvas);
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* 桌面端居中模拟苹果手机舒适视口，手机端 100% 满屏无缝贴合 */
+.phone-shell{
+  position:relative;
+  width:100%;
+  max-width:430px;
+  min-height:100vh;
+  margin:0 auto;
+  background:var(--bg);
+  box-shadow:0 0 0 1px rgba(255,255,255,.45), 0 28px 80px rgba(34,51,68,.18);
+  overflow-x:clip;
+}
+@media (max-width:440px){
+  html,body{background:var(--bg)}
+  .phone-shell{max-width:100%;box-shadow:none}
+}
+
+/* 手工棉纸微纹理叠加层（立体纸艺质感） */
+.paper-grain{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:60;
+  opacity:.038;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.en{font-family:var(--en)}
+.o{color:var(--orange)}
+img{display:block;max-width:100%}
+
+/* ===== 顶部新拟物悬浮导航栏 ===== */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:45;
+  padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background:rgba(236,231,223,.86);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.55);
+}
+.topbar-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.brand-logo{
+  height:17px;
+  width:auto;
+  opacity:.92;
+}
+.top-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.page-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 11px;
+  border-radius:99px;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+  font:600 12px/1 var(--en);
+  letter-spacing:.12em;
+  color:var(--ink-mute);
+}
+.page-pill b{color:var(--orange);font-weight:700}
+.toc-btn{
+  appearance:none;
+  border:none;
+  background:var(--bg);
+  box-shadow:var(--neu-out-sm);
+  color:var(--navy);
+  font:600 12px/1 var(--zh);
+  padding:7px 12px;
+  border-radius:99px;
+  cursor:pointer;
+  transition:box-shadow .18s, transform .18s;
+}
+.toc-btn:active{
+  box-shadow:var(--neu-in);
+  transform:scale(.97);
+}
+.progress-groove{
+  margin-top:9px;
+  height:5px;
+  border-radius:99px;
+  background:var(--bg);
+  box-shadow:inset 1.5px 1.5px 3px rgba(154,142,126,.45), inset -1.5px -1.5px 3px var(--light);
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  width:9%;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--orange-bright),var(--orange));
+  transition:width .2s ease-out;
+}
+
+/* ===== 章节容器：立体纸艺分层折页卡片 ===== */
+.sec{
+  position:relative;
+  padding:20px 16px 26px;
+}
+.folio{
+  position:relative;
+  background:linear-gradient(155deg, var(--paper-hi) 0%, var(--bg) 52%, var(--paper-mid) 100%);
+  border-radius:28px;
+  padding:24px 18px 20px;
+  box-shadow:
+    -7px -7px 16px rgba(255,253,249,.88),
+    10px 12px 24px rgba(145,133,116,.34),
+    inset 0 1px 0 rgba(255,255,255,.92);
+  border:1px solid rgba(255,255,255,.65);
+}
+/* 立体纸艺底部双层叠纸边（手工剪纸纵深感） */
+.folio::before,
+.folio::after{
+  content:"";
+  position:absolute;
+  left:14px;
+  right:14px;
+  height:16px;
+  border-radius:0 0 22px 22px;
+  pointer-events:none;
+}
+.folio::before{
+  bottom:-7px;
+  z-index:-1;
+  background:var(--paper-mid);
+  box-shadow:0 6px 12px rgba(34,51,68,.12);
+  border:1px solid rgba(255,255,255,.5);
+}
+.folio::after{
+  left:26px;
+  right:26px;
+  bottom:-13px;
+  z-index:-2;
+  background:var(--paper-deep);
+  box-shadow:0 8px 14px rgba(34,51,68,.10);
+}
+
+/* 章节顶部大号新拟物软浮雕编号（致敬图 2 软性浮雕字形） */
+.sec-head{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 12px;
+  border-radius:99px;
+  background:var(--bg);
+  box-shadow:var(--neu-out-sm);
+  font:600 11.5px/1.2 var(--en),var(--zh);
+  letter-spacing:.12em;
+  color:var(--navy-mid);
+}
+.eyebrow i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--orange);
+  box-shadow:0 0 6px rgba(229,117,60,.65);
+  flex-shrink:0;
+}
+.emboss-num{
+  font:800 38px/.9 var(--en);
+  letter-spacing:-.03em;
+  color:var(--bg);
+  text-shadow:
+    -2px -2px 4px rgba(255,254,251,.95),
+    2px 2px 5px rgba(152,140,124,.52);
+  user-select:none;
+  flex-shrink:0;
+}
+
+/* 排版字阶（iPhone 390px 黄金舒适阅读） */
+h1{
+  margin-top:16px;
+  font-size:29px;
+  line-height:1.28;
+  font-weight:700;
+  color:var(--navy);
+  letter-spacing:-.01em;
+}
+h2{
+  margin-top:14px;
+  font-size:24px;
+  line-height:1.34;
+  font-weight:700;
+  color:var(--navy);
+  letter-spacing:-.01em;
+}
+h3{
+  font-size:17px;
+  line-height:1.38;
+  font-weight:700;
+  color:var(--navy);
+}
+.lead{
+  margin-top:10px;
+  font-size:15.5px;
+  line-height:1.68;
+  color:var(--ink-mute);
+}
+.punch{
+  margin-top:16px;
+  padding:14px 16px;
+  border-radius:18px;
+  background:linear-gradient(145deg, #273A4D, #1C2B3A);
+  color:#F6F2EC;
+  font-size:16.5px;
+  line-height:1.58;
+  font-weight:600;
+  box-shadow:
+    0 12px 22px -8px rgba(34,51,68,.38),
+    inset 0 1px 0 rgba(255,255,255,.16);
+  position:relative;
+  overflow:hidden;
+}
+.punch::after{
+  content:"";
+  position:absolute;
+  right:-18px;
+  top:-18px;
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(229,117,60,.36), transparent 70%);
+  pointer-events:none;
+}
+.label{
+  font:700 11px/1.3 var(--en),var(--zh);
+  letter-spacing:.16em;
+  color:var(--ink-mute);
+  text-transform:uppercase;
+}
+.body-txt{
+  font-size:15px;
+  line-height:1.68;
+  color:var(--ink-body);
+}
+.small-txt{
+  font-size:13.5px;
+  line-height:1.58;
+  color:var(--ink-mute);
+}
+
+/* ===== 新拟物组件（凸起卡 / 凹陷槽 / 胶囊 / 按压反馈） ===== */
+.neu-card{
+  background:var(--bg);
+  border-radius:20px;
+  padding:16px;
+  box-shadow:var(--neu-out);
+  border:1px solid rgba(255,255,255,.55);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.neu-card.hot{
+  background:linear-gradient(155deg, #FAF6F0, #EFE8DD);
+  border-color:rgba(229,117,60,.36);
+  box-shadow:
+    -6px -6px 14px var(--light),
+    8px 8px 18px rgba(206,128,84,.24),
+    inset 0 0 0 1px rgba(229,117,60,.16);
+}
+.neu-well{
+  background:var(--bg);
+  border-radius:20px;
+  padding:14px;
+  box-shadow:var(--neu-in);
+}
+.pill-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:99px;
+  background:var(--bg);
+  box-shadow:var(--neu-out-sm);
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--ink-mute);
+  white-space:nowrap;
+}
+.pill b{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--ink-dim);
+}
+.pill.on{
+  color:var(--orange-deep);
+  background:linear-gradient(145deg, #F8F3EC, #EFE6DA);
+}
+.pill.on b{
+  background:var(--orange);
+  box-shadow:0 0 6px rgba(229,117,60,.75);
+}
+
+/* 立体纸艺 SVG 场景窗（凹陷新拟物画框 + 多层剪纸纵深） */
+.diorama-frame{
+  margin-top:16px;
+  padding:10px;
+  border-radius:24px;
+  background:var(--bg);
+  box-shadow:var(--neu-well);
+}
+.diorama-window{
+  position:relative;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:inset 0 2px 10px rgba(34,51,68,.18);
+  background:#E2DACD;
+}
+.diorama-window svg{
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+/* ===== 封面专属 ===== */
+#s1 .folio{
+  background:linear-gradient(160deg, #F7F3EC 0%, #ECE6DC 55%, #E3DBCE 100%);
+}
+.cover-cue{
+  margin-top:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 14px;
+  border-radius:99px;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.18em;
+  color:var(--navy-soft);
+}
+.cover-cue i{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--orange);
+  color:#fff;
+  font-style:normal;
+  font-size:11px;
+  animation:bob 1.9s ease-in-out infinite;
+}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}
+
+/* ===== S2 码表与热力图 ===== */
+.gauge-box{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  margin-top:16px;
+}
+.neu-ring-well{
+  position:relative;
+  width:186px;
+  height:186px;
+  border-radius:50%;
+  background:var(--bg);
+  box-shadow:var(--neu-out);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.neu-ring-inner{
+  position:absolute;
+  width:128px;
+  height:128px;
+  border-radius:50%;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.neu-ring-svg{
+  position:relative;
+  z-index:2;
+  width:176px;
+  height:176px;
+}
+.ring-val{
+  font:700 40px/1 var(--en);
+  color:var(--navy);
+  letter-spacing:-.02em;
+}
+.ring-sub{
+  margin-top:4px;
+  font:600 12px/1 var(--en),var(--zh);
+  color:var(--ink-mute);
+}
+.heat-tray{
+  margin-top:14px;
+  padding:12px 10px 10px;
+  border-radius:16px;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+}
+.heat{
+  display:grid;
+  grid-template-rows:repeat(7,1fr);
+  grid-auto-flow:column;
+  grid-auto-columns:1fr;
+  gap:2.5px;
+}
+.heat i{
+  aspect-ratio:1;
+  border-radius:2px;
+  background:#D6CFC3;
+  box-shadow:inset 0.5px 0.5px 1px rgba(120,110,98,.3);
+}
+.heat i.on{
+  background:linear-gradient(145deg, var(--orange-bright), var(--orange));
+  box-shadow:0 1px 2px rgba(197,90,36,.35);
+}
+.heat i.pad{
+  background:transparent;
+  box-shadow:none;
+}
+.months{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:1fr;
+  font-size:10px;
+  color:var(--ink-mute);
+  margin-top:6px;
+}
+.months span{white-space:nowrap;overflow:visible}
+
+.metric-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:14px;
+}
+.metric-tile{
+  background:var(--bg);
+  border-radius:18px;
+  padding:13px 8px;
+  text-align:center;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.55);
+}
+.metric-num{
+  margin-top:6px;
+  font:700 22px/1.1 var(--en);
+  color:var(--navy);
+  letter-spacing:-.02em;
+}
+.metric-desc{
+  margin-top:4px;
+  font-size:12px;
+  color:var(--ink-mute);
+}
+
+/* ===== S3 个人 AGI 三层与四条理由 ===== */
+.core-3{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-top:16px;
+}
+.core-card{
+  background:var(--bg);
+  border-radius:18px;
+  padding:12px 7px;
+  text-align:center;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.55);
+}
+.core-card.hot{
+  background:linear-gradient(155deg, #FBF6EE, #F2E6D7);
+  border-color:rgba(229,117,60,.4);
+}
+.core-title{
+  margin-top:6px;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--navy);
+  line-height:1.35;
+}
+.core-sub{
+  margin-top:4px;
+  font-size:11.5px;
+  color:var(--ink-mute);
+  line-height:1.35;
+}
+.stack-list{
+  display:grid;
+  gap:12px;
+  margin-top:14px;
+}
+.reason-card{
+  position:relative;
+  background:var(--paper-hi);
+  border-radius:18px;
+  padding:15px 16px;
+  box-shadow:var(--neu-out-sm);
+  border-left:4px solid var(--orange);
+}
+.reason-card h3{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  font-size:16.5px;
+}
+.reason-card p{
+  margin-top:6px;
+  font-size:14.5px;
+  line-height:1.65;
+  color:var(--ink-body);
+}
+
+/* ===== S4 三道门（立体纸艺阶梯层叠感） ===== */
+.door-stack{
+  display:grid;
+  gap:13px;
+  margin-top:16px;
+}
+.door-card{
+  position:relative;
+  border-radius:22px;
+  padding:17px 16px;
+  background:var(--bg);
+  box-shadow:var(--neu-out);
+  border:1px solid rgba(255,255,255,.6);
+  overflow:hidden;
+}
+.door-card.hot{
+  background:linear-gradient(150deg, #FDF8F2 0%, #F4E9DB 100%);
+  border-color:rgba(229,117,60,.42);
+}
+.door-arch-deco{
+  position:absolute;
+  right:-14px;
+  bottom:-18px;
+  width:78px;
+  height:92px;
+  border-radius:40px 40px 0 0;
+  background:rgba(34,51,68,.05);
+  box-shadow:inset 3px 3px 8px rgba(34,51,68,.08);
+  pointer-events:none;
+}
+.door-card.hot .door-arch-deco{
+  background:rgba(229,117,60,.11);
+  box-shadow:inset 3px 3px 8px rgba(197,90,36,.14);
+}
+.door-quote{
+  margin-top:10px;
+  padding:9px 12px;
+  border-radius:12px;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+  font-size:13.5px;
+  line-height:1.55;
+  color:var(--navy-mid);
+  font-weight:500;
+}
+
+/* ===== S5 对照（立体剪纸撕裂对照卡） ===== */
+.cmp-list{
+  display:grid;
+  gap:12px;
+  margin-top:16px;
+}
+.cmp-card{
+  border-radius:20px;
+  padding:13px 14px;
+  background:var(--bg);
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.55);
+}
+.cmp-old{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:10px;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+  font-size:13px;
+  color:var(--ink-mute);
+  text-decoration:line-through;
+  text-decoration-color:rgba(229,117,60,.8);
+  text-decoration-thickness:1.5px;
+}
+.cmp-new{
+  margin-top:9px;
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  font-size:15px;
+  line-height:1.58;
+  font-weight:600;
+  color:var(--navy);
+}
+.cmp-arrow{
+  flex-shrink:0;
+  width:22px;
+  height:22px;
+  margin-top:1px;
+  border-radius:50%;
+  background:linear-gradient(145deg, var(--orange-bright), var(--orange));
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  box-shadow:0 3px 8px rgba(229,117,60,.36);
+}
+
+/* ===== S6 & S9 盲评与新拟物滑轨 ===== */
+.rule-4{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:16px;
+}
+.rule-tile{
+  background:var(--bg);
+  border-radius:16px;
+  padding:13px 12px;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.55);
+}
+.rule-tile p:last-child{
+  margin-top:4px;
+  font-size:14.5px;
+  font-weight:600;
+  color:var(--navy);
+}
+.avg-3{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:12px;
+}
+.avg-cell{
+  text-align:center;
+  padding:10px 4px;
+  border-radius:14px;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+}
+.avg-cell.best{
+  background:linear-gradient(155deg, #FBF6EE, #F3E6D6);
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(229,117,60,.35);
+}
+.avg-cell .avg-name{font-size:11.5px;color:var(--ink-mute)}
+.avg-cell.best .avg-name{color:var(--orange-deep);font-weight:600}
+.avg-cell .avg-val{margin-top:4px;font:700 22px/1 var(--en);color:var(--navy-mid)}
+.avg-cell.best .avg-val{color:var(--orange)}
+
+.score-board{
+  margin-top:14px;
+  display:grid;
+  gap:12px;
+}
+.score-item{
+  background:var(--paper-hi);
+  border-radius:18px;
+  padding:14px 14px 13px;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.65);
+}
+.score-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.score-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.model-name{
+  font:700 15.5px/1.2 var(--en);
+  color:var(--navy);
+}
+.score-num{
+  font:800 25px/1 var(--en);
+  color:var(--navy);
+  letter-spacing:-.02em;
+}
+.neu-track{
+  position:relative;
+  height:11px;
+  margin-top:12px;
+  border-radius:99px;
+  background:var(--bg);
+  box-shadow:inset 2.5px 2.5px 5px rgba(154,142,126,.46), inset -2.5px -2.5px 5px var(--light);
+}
+.neu-fill{
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:0;
+  border-radius:99px;
+  background:linear-gradient(90deg, #F3A474, var(--orange));
+  box-shadow:0 2px 8px rgba(229,117,60,.36);
+  transition:width 1.1s cubic-bezier(.22,1,.36,1);
+}
+.neu-knob{
+  position:absolute;
+  top:50%;
+  left:0;
+  width:20px;
+  height:20px;
+  margin:-10px 0 0 -10px;
+  border-radius:50%;
+  background:var(--paper-hi);
+  box-shadow:
+    -2px -2px 5px rgba(255,255,255,.95),
+    3px 3px 6px rgba(120,108,94,.45),
+    inset 0 0 0 4px var(--bg);
+  border:2px solid var(--orange);
+  transition:left 1.1s cubic-bezier(.22,1,.36,1);
+}
+.neu-th{
+  position:absolute;
+  top:-6px;
+  bottom:-6px;
+  border-left:1.5px dashed var(--navy-soft);
+  z-index:2;
+}
+.score-quote{
+  margin-top:10px;
+  font-size:13.5px;
+  line-height:1.58;
+  color:var(--ink-body);
+}
+
+/* ===== S7 原文截图（立体纸艺卡纸画框 + 点击放大） ===== */
+.shots-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:16px;
+}
+.shot-card{
+  background:var(--bg);
+  border-radius:18px;
+  padding:8px 8px 10px;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.6);
+  cursor:zoom-in;
+  transition:transform .2s, box-shadow .2s;
+}
+.shot-card:active{
+  transform:scale(.97);
+  box-shadow:var(--neu-in);
+}
+.shot-mat{
+  border-radius:12px;
+  padding:4px;
+  background:#223344;
+  box-shadow:var(--cut-shadow);
+  overflow:hidden;
+}
+.shot-mat img{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  object-position:top center;
+  border-radius:8px;
+}
+.shot-cap{
+  margin-top:8px;
+  font:600 11.5px/1.2 var(--en);
+  color:var(--navy);
+  text-align:center;
+}
+
+/* Lightbox */
+.lb{
+  position:fixed;
+  inset:0;
+  z-index:90;
+  background:rgba(24,35,48,.88);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px 14px;
+  gap:14px;
+}
+.lb.on{display:flex}
+.lb img{
+  max-width:100%;
+  max-height:78vh;
+  border-radius:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.lb-close{
+  padding:9px 22px;
+  border-radius:99px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  font-size:13.5px;
+  font-weight:600;
+}
+
+/* ===== S8 不足 ===== */
+.gap-card{
+  background:var(--paper-hi);
+  border-radius:20px;
+  padding:16px;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.65);
+}
+.gap-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-bottom:10px;
+  border-bottom:1px dashed rgba(34,51,68,.12);
+}
+.gap-block{
+  margin-top:10px;
+}
+.gap-block p:last-child{
+  margin-top:3px;
+  font-size:14.5px;
+  line-height:1.62;
+}
+.gap-do{
+  margin-top:10px;
+  padding:11px 13px;
+  border-radius:14px;
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+}
+.gap-do p:last-child{
+  margin-top:4px;
+  font-size:14.5px;
+  line-height:1.62;
+  color:var(--navy);
+  font-weight:500;
+}
+
+/* ===== S10 适合 / 不适合 ===== */
+.fit-list{
+  list-style:none;
+  margin-top:12px;
+  display:grid;
+  gap:9px;
+}
+.fit-list li{
+  position:relative;
+  padding:10px 12px 10px 28px;
+  border-radius:14px;
+  background:var(--paper-hi);
+  box-shadow:var(--neu-out-sm);
+  font-size:14.5px;
+  line-height:1.56;
+  color:var(--navy);
+  font-weight:500;
+}
+.fit-list li::before{
+  content:"";
+  position:absolute;
+  left:12px;
+  top:17px;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--orange);
+  box-shadow:0 0 6px rgba(229,117,60,.65);
+}
+.fit-list.no li{
+  background:var(--bg);
+  box-shadow:var(--neu-in);
+  color:var(--ink-mute);
+  font-weight:400;
+}
+.fit-list.no li::before{
+  background:transparent;
+  border:1.8px solid var(--ink-dim);
+  box-shadow:none;
+}
+
+/* ===== S11 未来式（四站点垂直轨 + 生态卡 + 灯塔收尾） ===== */
+.stations{
+  position:relative;
+  margin-top:16px;
+  padding-left:28px;
+  display:grid;
+  gap:14px;
+}
+.stations .rail{
+  position:absolute;
+  left:9px;
+  top:14px;
+  bottom:14px;
+  width:4px;
+  border-radius:99px;
+  background:var(--bg);
+  box-shadow:inset 1px 1px 2px rgba(154,142,126,.5), inset -1px -1px 2px var(--light);
+}
+.stations .rail i{
+  display:block;
+  width:100%;
+  height:100%;
+  border-radius:99px;
+  background:linear-gradient(180deg, var(--orange), var(--navy-soft));
+}
+.st-card{
+  position:relative;
+  background:var(--paper-hi);
+  border-radius:18px;
+  padding:14px 13px;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.65);
+}
+.st-dot{
+  position:absolute;
+  left:-25px;
+  top:17px;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--orange);
+  border:3px solid var(--paper-hi);
+  box-shadow:0 2px 6px rgba(229,117,60,.45);
+}
+.st-card b{
+  display:block;
+  font-size:17px;
+  color:var(--navy);
+}
+.st-card p{
+  margin-top:4px;
+  font-size:13.8px;
+  line-height:1.58;
+  color:var(--ink-body);
+}
+.st-card small{
+  display:block;
+  margin-top:5px;
+  font-size:13px;
+  line-height:1.55;
+  color:var(--ink-mute);
+}
+
+.partner-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:14px;
+}
+.partner-tile{
+  background:var(--bg);
+  border-radius:18px;
+  padding:14px 12px;
+  box-shadow:var(--neu-out-sm);
+  border:1px solid rgba(255,255,255,.6);
+}
+.partner-tile.next{
+  border:1.5px dashed rgba(229,117,60,.55);
+  background:linear-gradient(155deg, #FBF6EE, #F2E7D9);
+}
+.partner-tile .p-title{
+  margin-top:5px;
+  font-size:15px;
+  font-weight:700;
+  color:var(--navy);
+}
+.partner-tile .p-sub{
+  margin-top:4px;
+  font-size:12.5px;
+  line-height:1.45;
+  color:var(--ink-mute);
+}
+
+.beacon-signoff{
+  margin-top:18px;
+  padding:18px 16px;
+  border-radius:22px;
+  background:linear-gradient(145deg, #25384B, #1A2837);
+  color:#F6F2EC;
+  box-shadow:0 14px 28px -10px rgba(34,51,68,.42);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:14px;
+}
+.beacon-slogan{
+  font-size:23px;
+  line-height:1.3;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:#F7F3EC;
+}
+.beacon-bar{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.14);
+}
+.beacon-bar img{
+  height:18px;
+  width:auto;
+}
+
+/* 卡片底部注脚 */
+.foot{
+  margin-top:18px;
+  padding-top:12px;
+  border-top:1px solid rgba(34,51,68,.08);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:11.5px;
+  line-height:1.45;
+  color:var(--ink-dim);
+}
+.foot span:last-child{
+  font-family:var(--en),var(--zh);
+  font-weight:700;
+  color:var(--ink-mute);
+  flex-shrink:0;
+}
+
+/* ===== 底部弹出目录抽屉（单手拇指快速跳转） ===== */
+.drawer-mask{
+  position:fixed;
+  inset:0;
+  z-index:80;
+  background:rgba(28,40,54,.45);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+}
+.drawer-mask.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;
+  left:50%;
+  bottom:0;
+  transform:translate(-50%, 104%);
+  width:100%;
+  max-width:430px;
+  max-height:76vh;
+  overflow-y:auto;
+  z-index:85;
+  background:var(--bg);
+  border-radius:28px 28px 0 0;
+  padding:16px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow:0 -16px 40px rgba(34,51,68,.24);
+  transition:transform .3s cubic-bezier(.22,1,.36,1);
+}
+.drawer.on{transform:translate(-50%, 0)}
+.drawer-handle{
+  width:42px;
+  height:5px;
+  margin:0 auto 14px;
+  border-radius:99px;
+  background:var(--paper-deep);
+}
+.drawer-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.drawer-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+.drawer-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 12px;
+  border-radius:14px;
+  text-decoration:none;
+  background:var(--bg);
+  box-shadow:var(--neu-out-sm);
+  color:var(--navy);
+  font-size:13px;
+  font-weight:600;
+}
+.drawer-item.on{
+  box-shadow:var(--neu-in);
+  color:var(--orange-deep);
+}
+.drawer-item em{
+  font:700 11px/1 var(--en);
+  color:var(--orange);
+  font-style:normal;
+}
+
+/* 平滑入场（永不造成退出模糊或遮挡） */
+.reveal{
+  opacity:0;
+  transform:translateY(16px);
+  transition:opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1);
+}
+.reveal.in{
+  opacity:1;
+  transform:translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="paper-grain" aria-hidden="true"></div>
+
+<div class="phone-shell">
+  <!-- 顶部悬浮条 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img class="brand-logo" src="assets/logo.png" alt="MENGDE 孟德学堂">
+      <div class="top-right">
+        <span class="page-pill"><b id="cur">01</b> / 11</span>
+        <button class="toc-btn" id="tocBtn" type="button">目录</button>
+      </div>
+    </div>
+    <div class="progress-groove"><div class="progress-fill" id="progFill"></div></div>
+  </header>
+
+  <!-- S1 封面 -->
+  <section class="sec" id="s1" data-name="封面">
+    <article class="folio reveal in">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>孟德学堂 · 对外说明 · 2026</span>
+      </div>
+      <h1>先看清你卡在哪道门，<br>再决定 AI 投多少钱。</h1>
+      <p class="lead">从实战中来，不从发布会来。</p>
+      <div class="pill-row">
+        <span class="pill on"><b></b>209 天实测</span>
+        <span class="pill on"><b></b>4 个模型盲评</span>
+        <span class="pill"><b></b>推荐分 80.8</span>
+      </div>
+
+      <!-- 立体纸艺 × 新拟物：多层剪纸拱门与光 -->
+      <div class="diorama-frame">
+        <div class="diorama-window">
+          <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="立体纸艺三道门与光">
+            <defs>
+              <filter id="pc1" x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#1A2634" flood-opacity="0.28"/>
+              </filter>
+              <filter id="pc2" x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#1A2634" flood-opacity="0.24"/>
+              </filter>
+              <radialGradient id="sunGlow" cx="50%" cy="54%" r="52%">
+                <stop offset="0%" stop-color="#FFF5E9"/>
+                <stop offset="38%" stop-color="#F7A773"/>
+                <stop offset="78%" stop-color="#E5753C"/>
+                <stop offset="100%" stop-color="#B84F1E"/>
+              </radialGradient>
+            </defs>
+            <!-- 最深光核层 -->
+            <rect width="360" height="220" fill="url(#sunGlow)"/>
+            <!-- 远景柔和太阳圆纸片 -->
+            <circle cx="180" cy="112" r="34" fill="#FFF7EE" opacity="0.92" filter="url(#pc2)"/>
+            <!-- 第4层剪纸：深海蓝山丘与微光拱门 -->
+            <path d="M0,0 H360 V220 H0 Z M180,58 C144,58 118,86 118,124 V220 H242 V124 C242,86 216,58 180,58 Z" fill="#223344" fill-rule="evenodd" filter="url(#pc1)"/>
+            <!-- 第3层剪纸：中蓝灰纸层 -->
+            <path d="M0,0 H360 V220 H0 Z M180,38 C130,38 94,76 94,126 V220 H266 V126 C266,76 230,38 180,38 Z" fill="#3B5166" fill-rule="evenodd" filter="url(#pc1)"/>
+            <!-- 第2层剪纸：暖橙红手工纸层 -->
+            <path d="M0,0 H360 V220 H0 Z M180,22 C116,22 70,70 70,130 V220 H290 V130 C290,70 244,22 180,22 Z" fill="#DE7642" fill-rule="evenodd" filter="url(#pc1)"/>
+            <!-- 第1层剪纸：浅羊绒纸白前景框 -->
+            <path d="M0,0 H360 V220 H0 Z M180,10 C104,10 46,66 46,136 V220 H314 V136 C314,66 256,10 180,10 Z" fill="#EFEAE1" fill-rule="evenodd" filter="url(#pc1)"/>
+            <!-- 地面纸阶与门前微小人物剪影 -->
+            <path d="M40,220 Q180,188 320,220 Z" fill="#E3DACD" filter="url(#pc2)"/>
+            <path d="M96,220 Q180,198 264,220 Z" fill="#D5C9B8"/>
+            <g transform="translate(180,164)" fill="#223344">
+              <circle cx="0" cy="-16" r="4.5"/>
+              <path d="M-5,-10 C-5,-12 5,-12 5,-10 L6,4 L3,4 L2,17 L-2,17 L-3,4 L-6,4 Z"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cover-cue"><i>↓</i>向下滚动 · 穿过这道门</div>
+    </article>
+  </section>
+
+  <!-- S2 01 我们从哪里来 -->
+  <section class="sec" id="s2" data-name="我们从哪里来">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>01 · 我们从哪里来</span>
+        <span class="emboss-num">01</span>
+      </div>
+      <h2>一个 0 编程的普通人，<br>从 <span class="o en">2026.04.25</span> 开始。</h2>
+      <p class="lead">下面是本机日志生成的码表，截至 2026.12.06。</p>
+
+      <!-- 新拟物环形码表 -->
+      <div class="neu-card" style="margin-top:16px">
+        <div class="gauge-box">
+          <div class="neu-ring-well">
+            <svg class="neu-ring-svg" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(154,142,126,.18)" stroke-width="10"/>
+              <circle class="ring-fg" cx="70" cy="70" r="56" fill="none" stroke="#E5753C" stroke-width="10" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" transform="rotate(-90 70 70)" data-to="26.6" style="transition:stroke-dashoffset 1.3s cubic-bezier(.22,1,.36,1)"/>
+            </svg>
+            <div class="neu-ring-inner">
+              <div class="ring-val count-up" data-to="209">209</div>
+              <div class="ring-sub">/ 226 天</div>
+            </div>
+          </div>
+          <p class="label" style="margin-top:14px">ACTIVE DAYS · 有 AI 会话的天数</p>
+          <p style="font-size:17px;font-weight:700;color:var(--navy);margin-top:6px;line-height:1.5">226 天里 209 天在用，<br>6 月起几乎一天没断。</p>
+        </div>
+
+        <div class="heat-tray">
+          <div class="heat" id="heat"></div>
+          <div class="months" id="months"></div>
+        </div>
+        <p class="small-txt" style="margin-top:9px;text-align:center">每一格是一天 · <span class="o">■</span> 有 AI 会话　<span style="color:#BFB6A8">■</span> 无</p>
+      </div>
+
+      <!-- 三项核心计数 -->
+      <div class="metric-grid">
+        <div class="metric-tile">
+          <p class="label">MARKDOWN</p>
+          <p class="metric-num"><span class="count-up" data-to="8900" data-sep="1">8,900</span><span class="o">+</span></p>
+          <p class="metric-desc">知识库文件</p>
+        </div>
+        <div class="metric-tile">
+          <p class="label">MEETINGS</p>
+          <p class="metric-num"><span class="count-up" data-to="197">197</span></p>
+          <p class="metric-desc">沉淀的会议</p>
+        </div>
+        <div class="metric-tile">
+          <p class="label">CARDS</p>
+          <p class="metric-num"><span class="count-up" data-to="1500" data-sep="1">1,500</span><span class="o">+</span></p>
+          <p class="metric-desc">知识卡</p>
+        </div>
+      </div>
+
+      <!-- HANDS-OFF 卡片 -->
+      <div class="neu-card hot" style="margin-top:14px">
+        <p class="label">HANDS-OFF</p>
+        <p style="font-size:17px;font-weight:700;color:var(--navy);margin-top:6px">4 个月没亲手做 PPT、写公众号</p>
+        <div class="pill-row" style="margin-top:10px">
+          <span class="pill on"><b></b>PPT · AI 代做</span>
+          <span class="pill on"><b></b>公众号 · AI 代写</span>
+        </div>
+      </div>
+
+      <div class="punch">我们讲的每一条方法，<br>都先在自己身上跑过。</div>
+
+      <div class="foot">
+        <span>口径：Codex / Claude Code / Antigravity 本机会话日志 · 知识库文件计数</span>
+        <span>01</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S3 02 为什么个人 AGI 要现在开始学 -->
+  <section class="sec" id="s3" data-name="为什么是个人 AGI">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>02 · 为什么个人 AGI 要现在开始学</span>
+        <span class="emboss-num">02</span>
+      </div>
+      <h2>个人 AGI 不是未来的事，<br>是今天在你电脑上就能开始的事。</h2>
+
+      <!-- 立体纸艺三层架构插画 -->
+      <div class="diorama-frame">
+        <div class="diorama-window">
+          <svg viewBox="0 0 360 154" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="大模型、知识库、桌面Agent三层纸艺">
+            <defs>
+              <filter id="agiSh" x="-15%" y="-15%" width="130%" height="145%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#1E2E3E" flood-opacity="0.22"/>
+              </filter>
+            </defs>
+            <rect width="360" height="154" fill="#E4DDD2"/>
+            <!-- 底层纸艺波浪 -->
+            <path d="M0,118 Q90,94 180,114 T360,104 V154 H0 Z" fill="#D5CCBE" filter="url(#agiSh)"/>
+            <!-- 左卡片：Model -->
+            <g transform="translate(22,28) rotate(-4)" filter="url(#agiSh)">
+              <rect width="94" height="96" rx="16" fill="#3B5166"/>
+              <circle cx="47" cy="40" r="18" fill="#546D85"/>
+              <circle cx="47" cy="40" r="8" fill="#EFEAE1"/>
+              <rect x="24" y="68" width="46" height="6" rx="3" fill="#EFEAE1" opacity="0.7"/>
+            </g>
+            <!-- 右卡片：Agent -->
+            <g transform="translate(244,24) rotate(4)" filter="url(#agiSh)">
+              <rect width="94" height="96" rx="16" fill="#223344"/>
+              <rect x="26" y="24" width="42" height="32" rx="8" fill="#3B5166"/>
+              <path d="M36,40 L44,47 L58,33" fill="none" stroke="#F08C56" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="24" y="68" width="46" height="6" rx="3" fill="#EFEAE1" opacity="0.7"/>
+            </g>
+            <!-- 中央主卡片：Archive（突出叠层） -->
+            <g transform="translate(124,14)" filter="url(#agiSh)">
+              <rect x="4" y="8" width="112" height="114" rx="18" fill="#C95F28"/>
+              <rect width="112" height="114" rx="18" fill="#E5753C"/>
+              <rect x="18" y="22" width="76" height="16" rx="5" fill="#FDF7EF"/>
+              <rect x="18" y="45" width="76" height="16" rx="5" fill="#F6E5D4"/>
+              <rect x="18" y="68" width="76" height="16" rx="5" fill="#EED3BA"/>
+              <circle cx="84" cy="30" r="3" fill="#E5753C"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="core-3">
+        <div class="core-card">
+          <p class="label">MODEL</p>
+          <p class="core-title">大模型<br><span class="o">脑子</span></p>
+          <p class="core-sub">随时可换</p>
+        </div>
+        <div class="core-card hot">
+          <p class="label">ARCHIVE</p>
+          <p class="core-title">知识库<br><span class="o">档案室</span></p>
+          <p class="core-sub">越用越厚，搬不走</p>
+        </div>
+        <div class="core-card">
+          <p class="label">AGENT</p>
+          <p class="core-title">桌面 Agent<br><span class="o">手脚</span></p>
+          <p class="core-sub">直接动手干活</p>
+        </div>
+      </div>
+
+      <div class="stack-list">
+        <div class="reason-card">
+          <h3><span class="o en">01</span>条件今天就齐了</h3>
+          <p>AI 要变强，需要上下文和授权。企业里要等制度；在一个人的电脑上，今天就能同时满足。</p>
+        </div>
+        <div class="reason-card">
+          <h3><span class="o en">02</span>时间补不回来</h3>
+          <p>模型随时能换，知识库只能一天天积累。晚开始一年，就少一年的档案室。</p>
+        </div>
+        <div class="reason-card">
+          <h3><span class="o en">03</span>判断力正在被重新定价</h3>
+          <p>能把 AI 的 75 分初稿改到 95 分的人会被放大很多倍。判断力只能靠每天亲手用练出来。</p>
+        </div>
+        <div class="reason-card">
+          <h3><span class="o en">04</span>天花板是一号位的体感</h3>
+          <p>老板自己没用过，组织不会真的动。企业落地 AI，从一号位和骨干的个人 AI 化开始。</p>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>个人级先行，企业级缓行。</span>
+        <span>02</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S4 03 三道门 -->
+  <section class="sec" id="s4" data-name="三道门">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>03 · 三道门</span>
+        <span class="emboss-num">03</span>
+      </div>
+      <h2>不空谈要不要用 AI，<br>只判断你今天卡在哪道门。</h2>
+
+      <div class="punch">AI 只能在已有秩序上加速，<br>不能在混乱上创造秩序。</div>
+
+      <!-- 三重剪纸门插画 -->
+      <div class="diorama-frame">
+        <div class="diorama-window">
+          <svg viewBox="0 0 360 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三道门纸艺纵深">
+            <defs>
+              <filter id="dSh" x="-15%" y="-15%" width="130%" height="145%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#1E2E3E" flood-opacity="0.22"/>
+              </filter>
+            </defs>
+            <rect width="360" height="132" fill="#E8E1D6"/>
+            <!-- 门1：橙光点亮 -->
+            <g transform="translate(18,16)" filter="url(#dSh)">
+              <rect width="98" height="100" rx="18" fill="#E5753C"/>
+              <path d="M22,100 V54 C22,36 34,24 49,24 C64,24 76,36 76,54 V100 Z" fill="#FDF5EC"/>
+              <circle cx="49" cy="56" r="10" fill="#F08C56"/>
+            </g>
+            <!-- 门2：中蓝灰 -->
+            <g transform="translate(131,16)" filter="url(#dSh)">
+              <rect width="98" height="100" rx="18" fill="#465D73"/>
+              <path d="M24,100 V56 C24,40 35,28 49,28 C63,28 74,40 74,56 V100 Z" fill="#D9E0E6"/>
+              <circle cx="49" cy="60" r="8" fill="#465D73" opacity="0.4"/>
+            </g>
+            <!-- 门3：深蓝灰 -->
+            <g transform="translate(244,16)" filter="url(#dSh)">
+              <rect width="98" height="100" rx="18" fill="#223344"/>
+              <path d="M26,100 V58 C26,43 36,32 49,32 C62,32 72,43 72,58 V100 Z" fill="#7D91A4"/>
+              <circle cx="49" cy="62" r="6" fill="#223344" opacity="0.5"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="door-stack">
+        <div class="door-card hot">
+          <div class="door-arch-deco"></div>
+          <span class="pill on"><b></b>学堂带你跨过</span>
+          <p class="label" style="margin-top:12px">DOOR 01</p>
+          <h3 style="margin-top:3px;font-size:19px">个人工作站</h3>
+          <p class="body-txt" style="margin-top:6px">一个人和 AI 配合起来，靠本地知识库和规则文件干活。</p>
+          <div class="door-quote">标志：新开空白窗口问「我是谁」，AI 答得上来。</div>
+        </div>
+
+        <div class="door-card">
+          <div class="door-arch-deco"></div>
+          <span class="pill"><b></b>咨询陪企业走</span>
+          <p class="label" style="margin-top:12px">DOOR 02</p>
+          <h3 style="margin-top:3px;font-size:19px">爆破小组</h3>
+          <p class="body-txt" style="margin-top:6px">一号位带 3–5 人，围绕一个原生业务卡点做到闭环。</p>
+          <div class="door-quote">标志：有可验收的业务结果。</div>
+        </div>
+
+        <div class="door-card">
+          <div class="door-arch-deco"></div>
+          <span class="pill"><b></b>行业刚刚开始</span>
+          <p class="label" style="margin-top:12px">DOOR 03</p>
+          <h3 style="margin-top:3px;font-size:19px">AI 原生组织</h3>
+          <p class="body-txt" style="margin-top:6px">围绕 AI 重新设计流程，不是把 AI 硬塞进旧流程。</p>
+          <div class="door-quote">标志：流程为 AI 重写。</div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>孟德学堂</span>
+        <span>03</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S5 04 和市面上的 AI 培训哪里不一样 -->
+  <section class="sec" id="s5" data-name="哪里不一样">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>04 · 和市面上的 AI 培训哪里不一样</span>
+        <span class="emboss-num">04</span>
+      </div>
+      <h2>说实话，做有用的，<span class="o">强落地。</span></h2>
+
+      <div class="cmp-list">
+        <div class="cmp-card">
+          <span class="cmp-old">讲师复述发布会、演示样例</span>
+          <div class="cmp-new"><span class="cmp-arrow">→</span><span>只讲自己每天在用的系统，现场用真实资料出活</span></div>
+        </div>
+        <div class="cmp-card">
+          <span class="cmp-old">教工具按钮、背提示词</span>
+          <div class="cmp-new"><span class="cmp-arrow">→</span><span>讲清三层分离：工具换了，资产还在</span></div>
+        </div>
+        <div class="cmp-card">
+          <span class="cmp-old">百人大课，台下拍照</span>
+          <div class="cmp-new"><span class="cmp-arrow">→</span><span>每场 ≤ 12 人，闭门，不让同行同场，人人带电脑</span></div>
+        </div>
+        <div class="cmp-card">
+          <span class="cmp-old">以培训为入口卖一体机、卖系统</span>
+          <div class="cmp-new"><span class="cmp-arrow">→</span><span>先劝你别买，先让一号位自己用起来</span></div>
+        </div>
+        <div class="cmp-card">
+          <span class="cmp-old">课后发作业群</span>
+          <div class="cmp-new"><span class="cmp-arrow">→</span><span>最后 15 分钟带走《你的下一步》，两周后回看</span></div>
+        </div>
+        <div class="cmp-card">
+          <span class="cmp-old">讲全员上马、卖焦虑</span>
+          <div class="cmp-new"><span class="cmp-arrow">→</span><span>先讲边界：AI 备料，人拍板</span></div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>孟德学堂</span>
+        <span>04</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S6 05 四个大模型的盲评 -->
+  <section class="sec" id="s6" data-name="四个模型盲评">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>05 · 四个大模型的盲评</span>
+        <span class="emboss-num">05</span>
+      </div>
+      <h2>我们把自己的课，<br>交给模型打分。</h2>
+
+      <div class="rule-4">
+        <div class="rule-tile"><p class="label">BLIND</p><p>去掉所有名字</p></div>
+        <div class="rule-tile"><p class="label">NO MEMORY</p><p>空白会话，不联网</p></div>
+        <div class="rule-tile"><p class="label">SAME RUBRIC</p><p>同一张评分表</p></div>
+        <div class="rule-tile"><p class="label">MUST CRITIQUE</p><p>必须写出短板</p></div>
+      </div>
+
+      <div class="neu-card" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <p class="label">三场手册 · 四模型平均分</p>
+          <span class="pill on"><b></b>取最高一份</span>
+        </div>
+        <div class="avg-3">
+          <div class="avg-cell">
+            <p class="avg-name">12-03<br>安徽分享</p>
+            <p class="avg-val">67.5</p>
+          </div>
+          <div class="avg-cell">
+            <p class="avg-name">11-25<br>复金汇</p>
+            <p class="avg-val">72.1</p>
+          </div>
+          <div class="avg-cell best">
+            <p class="avg-name">11-20<br>Masterland</p>
+            <p class="avg-val">73.5</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="label" style="margin-top:18px;padding-left:4px">MASTERLAND 一日营手册 · 总分 / 100</p>
+      <div class="score-board">
+        <div class="score-item">
+          <div class="score-top">
+            <div class="score-meta"><span class="model-name">Gemini 4 Carbon</span><span class="pill on"><b></b>前 20%</span></div>
+            <span class="score-num">80.5</span>
+          </div>
+          <div class="neu-track"><div class="neu-fill" data-to="80.5"></div><div class="neu-knob" data-to="80.5"></div></div>
+          <p class="score-quote">「真诚扎实的单兵实战指南，但止于个人效率，未过企业合规门」</p>
+        </div>
+
+        <div class="score-item">
+          <div class="score-top">
+            <div class="score-meta"><span class="model-name">Gemini 4 Neon</span><span class="pill on"><b></b>前 20%</span></div>
+            <span class="score-num">78.3</span>
+          </div>
+          <div class="neu-track"><div class="neu-fill" data-to="78.3"></div><div class="neu-knob" data-to="78.3"></div></div>
+          <p class="score-quote">「少见硬核的个人 AI 实战课，但企业合规与工具落差是硬伤」</p>
+        </div>
+
+        <div class="score-item">
+          <div class="score-top">
+            <div class="score-meta"><span class="model-name">Claude Opus 5.5</span><span class="pill on"><b></b>前 20%</span></div>
+            <span class="score-num">72</span>
+          </div>
+          <div class="neu-track"><div class="neu-fill" data-to="72"></div><div class="neu-knob" data-to="72"></div></div>
+          <p class="score-quote">「个人知识库实操扎实、心法清醒，但合规缺位、证据偏自述」</p>
+        </div>
+
+        <div class="score-item">
+          <div class="score-top">
+            <div class="score-meta"><span class="model-name">GPT-6.1</span><span class="pill"><b></b>中上游</span></div>
+            <span class="score-num">63</span>
+          </div>
+          <div class="neu-track"><div class="neu-fill" data-to="63"></div><div class="neu-knob" data-to="63"></div></div>
+          <p class="score-quote">「实操入门有料，事实纪律与企业治理不足」</p>
+        </div>
+      </div>
+
+      <p class="small-txt" style="margin-top:12px">中上游那一票，和每个模型写下的短板，我们一起放在这里。</p>
+
+      <div class="foot">
+        <span>2026-12-06 本机运行 · 三场十二份评审原文存档可索取</span>
+        <span>05</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S7 05 盲评原始输出 -->
+  <section class="sec" id="s7" data-name="原文截图">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>05 · 盲评原始输出</span>
+        <span class="emboss-num">05</span>
+      </div>
+      <h2>原文截图，一字未改。</h2>
+      <p class="lead">命令行原始输出的逐字节选：总分、市场分档、一句话总评，省略处已标注。模型运行时未录屏，按原文排成终端样式。</p>
+      <p style="margin-top:8px;font-size:13.5px;font-weight:700" class="o">点击任一截图放大 →</p>
+
+      <div class="shots-grid">
+        <div class="shot-card" data-src="assets/shots/gemini-4-carbon.png" data-alt="Gemini 4 Carbon 盲评原文">
+          <div class="shot-mat"><img src="assets/shots/gemini-4-carbon.png" alt="Gemini 4 Carbon 盲评原文" loading="lazy"></div>
+          <p class="shot-cap">Gemini 4 Carbon</p>
+        </div>
+        <div class="shot-card" data-src="assets/shots/gemini-4-neon.png" data-alt="Gemini 4 Neon 盲评原文">
+          <div class="shot-mat"><img src="assets/shots/gemini-4-neon.png" alt="Gemini 4 Neon 盲评原文" loading="lazy"></div>
+          <p class="shot-cap">Gemini 4 Neon</p>
+        </div>
+        <div class="shot-card" data-src="assets/shots/claude-opus-5-5.png" data-alt="Claude Opus 5.5 盲评原文">
+          <div class="shot-mat"><img src="assets/shots/claude-opus-5-5.png" alt="Claude Opus 5.5 盲评原文" loading="lazy"></div>
+          <p class="shot-cap">Claude Opus 5.5</p>
+        </div>
+        <div class="shot-card" data-src="assets/shots/gpt-6-1.png" data-alt="GPT-6.1 盲评原文">
+          <div class="shot-mat"><img src="assets/shots/gpt-6-1.png" alt="GPT-6.1 盲评原文" loading="lazy"></div>
+          <p class="shot-cap">GPT-6.1</p>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>孟德学堂</span>
+        <span>05</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S8 06 模型指出的不足 -->
+  <section class="sec" id="s8" data-name="模型指出的不足">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>06 · 模型指出的不足</span>
+        <span class="emboss-num">06</span>
+      </div>
+      <h2>扣分集中在三件事上，<br>都是政策与制度，不是方法。</h2>
+
+      <div class="punch">在这些边界之内把事做成，<br>正是我们的长处。</div>
+
+      <div class="stack-list">
+        <div class="gap-card">
+          <div class="gap-head">
+            <h3 style="font-size:19px">只讲个人</h3>
+            <span class="pill on"><b></b>课程定位</span>
+          </div>
+          <div class="gap-block">
+            <p class="label">原因</p>
+            <p class="body-txt">一天的课只解决第一道门。</p>
+          </div>
+          <div class="gap-do">
+            <p class="label o">我们怎么做</p>
+            <p>企业级落地交给孟德 AI 咨询：从岗位验证到场景攻坚。</p>
+          </div>
+        </div>
+
+        <div class="gap-card">
+          <div class="gap-head">
+            <h3 style="font-size:19px">北美模型</h3>
+            <span class="pill on"><b></b>工具政策</span>
+          </div>
+          <div class="gap-block">
+            <p class="label">原因</p>
+            <p class="body-txt">演示用最强的模型展示上限，国内网络有落差。</p>
+          </div>
+          <div class="gap-do">
+            <p class="label o">我们怎么做</p>
+            <p>课上同时给国产路线：WorkBuddy、DeepSeek、Kimi、豆包。</p>
+          </div>
+        </div>
+
+        <div class="gap-card">
+          <div class="gap-head">
+            <h3 style="font-size:19px">安全与合规</h3>
+            <span class="pill on"><b></b>企业制度</span>
+          </div>
+          <div class="gap-block">
+            <p class="label">原因</p>
+            <p class="body-txt">录音授权、数据出境、公司电脑权限，取决于每家企业的制度。</p>
+          </div>
+          <div class="gap-do">
+            <p class="label o">我们怎么做</p>
+            <p>练习一律用脱敏资料；讲清「本地存储不等于全程本地」；高保密企业另做企业版 API 或私有化评估。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>孟德学堂</span>
+        <span>06</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S9 06 推荐分 80.8 -->
+  <section class="sec" id="s9" data-name="推荐分 80.8">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>06 · 撇开政策问题，值不值得听</span>
+        <span class="emboss-num">06</span>
+      </div>
+      <h2>排除这三项，看完整的一天：<br>四个模型都推荐。</h2>
+
+      <div class="neu-card hot" style="margin-top:16px">
+        <div class="gauge-box" style="margin-top:2px">
+          <div class="neu-ring-well">
+            <svg class="neu-ring-svg" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="72" fill="none" stroke="rgba(154,142,126,.18)" stroke-width="12"/>
+              <circle class="ring-fg" cx="90" cy="90" r="72" fill="none" stroke="#E5753C" stroke-width="12" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4" transform="rotate(-90 90 90)" data-to="86.9" style="transition:stroke-dashoffset 1.3s cubic-bezier(.22,1,.36,1)"/>
+              <line x1="6" y1="90" x2="24" y2="90" stroke="#223344" stroke-width="1.8" stroke-dasharray="3 2"/>
+            </svg>
+            <div class="neu-ring-inner">
+              <div class="ring-val o count-up" data-to="80.8" data-dec="1">80.8</div>
+              <div class="ring-sub">平均推荐分</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="body-txt" style="margin-top:14px">把这场一日营发给学员的全部资料匿名后交给模型：上午手册、下午手册、术语说明、课堂发放的规则文件。</p>
+        <p class="body-txt" style="margin-top:8px;color:var(--navy);font-weight:600">只问一件事：暂不考虑只讲个人、北美模型、安全合规，花一天时间、付同类课的中位数学费，值不值？</p>
+        <p class="small-txt" style="margin-top:8px">虚线 ┄ 为推荐线：四个模型各自设在 70–75 分之间</p>
+      </div>
+
+      <div class="score-board">
+        <div class="score-item">
+          <div class="score-top">
+            <span class="model-name">Gemini 4 Carbon</span>
+            <span class="score-num o">85</span>
+          </div>
+          <div class="neu-track"><div class="neu-th" style="left:75%"></div><div class="neu-fill" data-to="85"></div><div class="neu-knob" data-to="85"></div></div>
+          <p class="score-quote">「不贩卖焦虑，一天带走能落地的本地AI知识库与协作心法。」</p>
+        </div>
+
+        <div class="score-item">
+          <div class="score-top">
+            <span class="model-name">Gemini 4 Neon</span>
+            <span class="score-num o">84</span>
+          </div>
+          <div class="neu-track"><div class="neu-th" style="left:75%"></div><div class="neu-fill" data-to="84"></div><div class="neu-knob" data-to="84"></div></div>
+          <p class="score-quote">「不贩卖焦虑的务实实战课，一天带走可复用的个人AI知识库。」</p>
+        </div>
+
+        <div class="score-item">
+          <div class="score-top">
+            <span class="model-name">GPT-6.1</span>
+            <span class="score-num">80</span>
+          </div>
+          <div class="neu-track"><div class="neu-th" style="left:75%"></div><div class="neu-fill" data-to="80"></div><div class="neu-knob" data-to="80"></div></div>
+          <p class="score-quote">「推荐入门者带真实任务来，带走工作流并练会验收。」</p>
+        </div>
+
+        <div class="score-item">
+          <div class="score-top">
+            <span class="model-name">Claude Opus 5.5</span>
+            <span class="score-num">74</span>
+          </div>
+          <div class="neu-track"><div class="neu-th" style="left:70%"></div><div class="neu-fill" data-to="74"></div><div class="neu-knob" data-to="74"></div></div>
+          <p class="score-quote">「能带走一套好用的知识库和提示词，故事与天梯听听就好。」</p>
+        </div>
+      </div>
+
+      <div class="neu-well" style="margin-top:14px">
+        <p class="label">仍需改进 · 照单全收</p>
+        <p class="body-txt" style="margin-top:8px">① 下午内容太满，几个高价值场景停在演示，缺少照着做的步骤</p>
+        <p class="body-txt" style="margin-top:6px">② 讲者的个人数据和行业判断偏多，需要学员自己甄别</p>
+      </div>
+
+      <div class="foot">
+        <span>第三轮提问原文与回答存档可索取</span>
+        <span>06</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S10 07 适合谁，不适合谁 -->
+  <section class="sec" id="s10" data-name="适合谁">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>07 · 适合谁，不适合谁</span>
+        <span class="emboss-num">07</span>
+      </div>
+      <h2>宁愿先劝退，<br>也不让你带着错误预期来。</h2>
+
+      <div class="neu-card hot" style="margin-top:16px">
+        <span class="pill on"><b></b>适合</span>
+        <ul class="fit-list">
+          <li>考虑采购 AI 系统的老板和一号位，想先有体感再拍板</li>
+          <li>以写方案、出内容为主的顾问、培训师、策划、售前</li>
+          <li>用过豆包、DeepSeek，还没让 AI 住进电脑的职场中层</li>
+          <li>企业里的 AI 种子用户，要先跑通再推广</li>
+          <li>有稳定客户的一人公司和小团队主理人</li>
+        </ul>
+      </div>
+
+      <div class="neu-card" style="margin-top:14px">
+        <span class="pill"><b></b>不适合</span>
+        <ul class="fit-list no">
+          <li>想听 AI 趋势和通识科普的人</li>
+          <li>想一次课就全员会用、马上降本 X% 的人</li>
+          <li>一号位不出面，却想做组织级改造的企业</li>
+          <li>资料没法脱敏、电脑不能装软件的涉密岗位</li>
+          <li>已经重度使用 Agent 的技术人员</li>
+        </ul>
+      </div>
+
+      <div class="foot">
+        <span>综合四个模型的判断与我们的五条业务红线</span>
+        <span>07</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- S11 08 我们的未来式 -->
+  <section class="sec" id="s11" data-name="我们的未来式" style="padding-bottom:calc(36px + env(safe-area-inset-bottom, 0px))">
+    <article class="folio reveal">
+      <div class="sec-head">
+        <span class="eyebrow"><i></i>08 · 我们的未来式</span>
+        <span class="emboss-num">08</span>
+      </div>
+      <h2>一条路，四个站点，<br>和一群正在加入的伙伴。</h2>
+
+      <!-- 立体纸艺灯塔剪纸窗景（致敬图 1 右下角暖光灯塔层叠纸艺） -->
+      <div class="diorama-frame">
+        <div class="diorama-window">
+          <svg viewBox="0 0 360 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="立体纸艺灯塔">
+            <defs>
+              <filter id="lhSh" x="-15%" y="-15%" width="130%" height="145%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#15202B" flood-opacity="0.32"/>
+              </filter>
+              <linearGradient id="skyPaper" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#223344"/>
+                <stop offset="55%" stop-color="#4B5D70"/>
+                <stop offset="100%" stop-color="#E58B55"/>
+              </linearGradient>
+              <linearGradient id="beamGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+                <stop offset="0%" stop-color="#FFF5E6" stop-opacity="0.92"/>
+                <stop offset="45%" stop-color="#F6A672" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#E5753C" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="176" fill="url(#skyPaper)"/>
+            <!-- 远景剪纸日轮与层云 -->
+            <circle cx="242" cy="88" r="34" fill="#FBE5CE" opacity="0.88"/>
+            <path d="M0,118 Q85,96 175,112 T360,104 V176 H0 Z" fill="#C96F3E" filter="url(#lhSh)"/>
+            <path d="M0,132 Q95,116 190,134 T360,126 V176 H0 Z" fill="#3B5166" filter="url(#lhSh)"/>
+            <!-- 灯塔光束 -->
+            <polygon points="122,56 348,22 348,96" fill="url(#beamGrad)"/>
+            <!-- 纸艺礁石与灯塔主体 -->
+            <path d="M40,176 Q116,120 198,176 Z" fill="#223344" filter="url(#lhSh)"/>
+            <g filter="url(#lhSh)">
+              <polygon points="104,148 112,68 128,68 136,148" fill="#F5F1EA"/>
+              <rect x="108" y="92" width="24" height="14" fill="#E5753C"/>
+              <rect x="107" y="60" width="26" height="8" rx="2" fill="#223344"/>
+              <rect x="112" y="47" width="16" height="14" rx="2" fill="#FFF3DF"/>
+              <polygon points="108,47 120,34 132,47" fill="#E5753C"/>
+            </g>
+            <!-- 前景浅色剪纸云框 -->
+            <path d="M0,0 H360 V176 H0 Z M26,18 C16,18 14,24 14,34 V142 C14,154 20,162 32,162 H328 C340,162 346,154 346,142 V34 C346,24 340,18 328,18 Z" fill="#ECE7DF" fill-rule="evenodd" filter="url(#lhSh)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stations">
+        <div class="rail"><i></i></div>
+        <div class="st-card">
+          <span class="st-dot"></span>
+          <b>孟德学堂</b>
+          <p>认知破冰：闭门小课、老板研习营、大课</p>
+          <small>带你跨过第一道门</small>
+        </div>
+        <div class="st-card">
+          <span class="st-dot"></span>
+          <b>孟德 AI 咨询</b>
+          <p>诊断与轻 FDE：问诊 → 岗位验证 → 场景攻坚</p>
+          <small>不长期驻场、不背研发重资产，顾问带前线工程师，在约定周期内交付可验收的结果</small>
+        </div>
+        <div class="st-card">
+          <span class="st-dot"></span>
+          <b>一臂</b>
+          <p>联合交付伙伴</p>
+          <small>企业营销场景，一个月内可验收交付</small>
+        </div>
+        <div class="st-card">
+          <span class="st-dot"></span>
+          <b>生态外延</b>
+          <p>私有部署与大型系统</p>
+          <small>交给生态伙伴实施，我们把关顶层设计与验收</small>
+        </div>
+      </div>
+
+      <div class="partner-grid">
+        <div class="partner-tile">
+          <p class="label">NIGHT TALK</p>
+          <p class="p-title">AI 夜话</p>
+          <p class="p-sub">与 DIALOGS 联合</p>
+        </div>
+        <div class="partner-tile">
+          <p class="label">MASTER CLASS</p>
+          <p class="p-title">大课 · 预演日</p>
+          <p class="p-sub">与 Masterland 联合</p>
+        </div>
+        <div class="partner-tile">
+          <p class="label">CAMPUS</p>
+          <p class="p-title">商学院场</p>
+          <p class="p-sub">上财 iMBA · 复金汇 · 上大 MBA</p>
+        </div>
+        <div class="partner-tile next">
+          <p class="label o">NEXT</p>
+          <p class="p-title">下一位伙伴</p>
+          <p class="p-sub">只看一件事：是不是真的在用</p>
+        </div>
+      </div>
+
+      <div class="beacon-signoff">
+        <div class="beacon-slogan">成为 AI 时代的灯塔。</div>
+        <div class="beacon-bar">
+          <img src="assets/logo_light.png" alt="MENGDE 孟德学堂">
+          <span style="font-size:12px;color:rgba(246,242,236,.72)">公众号：卧龙孟德</span>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>孟德 AI 咨询 · 孟德学堂</span>
+        <span>公众号：卧龙孟德</span>
+      </div>
+    </article>
+  </section>
+</div>
+
+<!-- 截图放大 Lightbox -->
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <img id="lbImg" alt="">
+  <button class="lb-close" id="lbClose" type="button">点击关闭</button>
+</div>
+
+<!-- 底部章节抽屉 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<nav class="drawer" id="drawer" aria-label="章节目录">
+  <div class="drawer-handle"></div>
+  <div class="drawer-title">
+    <span class="label">快速跳转 · 11 屏目录</span>
+    <button class="toc-btn" id="drawerClose" type="button">关闭</button>
+  </div>
+  <div class="drawer-list" id="drawerList"></div>
+</nav>
+
+<script>
+(function(){
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+  /* 1. 活跃热力图（与原版 2026-04-20 起 33 周数据完全一致） */
+  (function(){
+    const off = new Set(['2026-04-27','2026-04-28','2026-04-29','2026-04-30','2026-05-01','2026-05-02','2026-05-03','2026-05-04','2026-05-06','2026-05-07','2026-05-17','2026-05-20','2026-05-24','2026-05-26','2026-05-27','2026-05-28','2026-11-20']);
+    const heat = $('#heat'), months = $('#months');
+    const start = new Date(2026,3,20), first = new Date(2026,3,25), last = new Date(2026,11,6);
+    const fmt = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    let html='', mh='', lastM=-1;
+    for(let w=0; w<33; w++){
+      for(let d=0; d<7; d++){
+        const dt = new Date(start); dt.setDate(start.getDate()+w*7+d);
+        if(dt<first || dt>last){ html += '<i class="pad"></i>'; continue; }
+        html += '<i class="'+(off.has(fmt(dt))?'':'on')+'" title="'+fmt(dt)+'"></i>';
+      }
+      const mdt = new Date(start); mdt.setDate(start.getDate()+w*7+6);
+      const m = mdt.getMonth();
+      mh += '<span>'+(m!==lastM && mdt.getDate()<=7 ? (m+1)+'月' : '')+'</span>';
+      if(mdt.getDate()<=7) lastM = m;
+    }
+    heat.innerHTML = html;
+    months.innerHTML = mh;
+  })();
+
+  /* 2. 目录抽屉 */
+  const secs = $$('section.sec');
+  const drawerList = $('#drawerList');
+  secs.forEach((s, i) => {
+    const a = document.createElement('a');
+    a.className = 'drawer-item' + (i===0 ? ' on' : '');
+    a.href = '#' + s.id;
+    a.innerHTML = '<em>' + String(i+1).padStart(2,'0') + '</em><span>' + s.dataset.name + '</span>';
+    a.addEventListener('click', () => closeDrawer());
+    drawerList.appendChild(a);
+  });
+  const drawerItems = $$('.drawer-item', drawerList);
+  const drawer = $('#drawer'), mask = $('#drawerMask');
+  function openDrawer(){ drawer.classList.add('on'); mask.classList.add('on'); }
+  function closeDrawer(){ drawer.classList.remove('on'); mask.classList.remove('on'); }
+  $('#tocBtn').addEventListener('click', openDrawer);
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  mask.addEventListener('click', closeDrawer);
+
+  /* 3. 顶部进度与章节高亮 */
+  const curEl = $('#cur'), progFill = $('#progFill');
+  function updateProgress(){
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const pct = Math.min(100, Math.max(8, (scrollY / max) * 100));
+    progFill.style.width = pct.toFixed(1) + '%';
+    let cur = 0;
+    secs.forEach((s, i) => {
+      if(s.getBoundingClientRect().top <= innerHeight * 0.42) cur = i;
+    });
+    curEl.textContent = String(cur + 1).padStart(2, '0');
+    drawerItems.forEach((d, i) => d.classList.toggle('on', i === cur));
+  }
+  addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  /* 4. 滚入视口时平滑激活圆环、滑轨与卡片显现 */
+  function activateSection(sec){
+    sec.querySelector('.folio')?.classList.add('in');
+    $$('.ring-fg', sec).forEach(c => c.setAttribute('stroke-dashoffset', c.dataset.to));
+    $$('.neu-fill', sec).forEach(f => f.style.width = f.dataset.to + '%');
+    $$('.neu-knob', sec).forEach(k => k.style.left = k.dataset.to + '%');
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        activateSection(e.target);
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold: 0.12, rootMargin: '0px 0px -30px 0px'});
+  secs.forEach(s => io.observe(s));
+
+  /* 5. 原文截图放大 */
+  const lb = $('#lb'), lbImg = $('#lbImg');
+  $$('.shot-card').forEach(card => {
+    card.addEventListener('click', () => {
+      lbImg.src = card.dataset.src;
+      lbImg.alt = card.dataset.alt || '';
+      lb.classList.add('on');
+    });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('on'));
+})();
+</script>
+</body>
+</html>
