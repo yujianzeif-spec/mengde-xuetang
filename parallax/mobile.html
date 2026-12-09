@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>孟德学堂 · 先看清你卡在哪道门</title>
+  <style>
+    :root {
+      --navy: #202D39;
+      --navy-deep: #151E27;
+      --cream: #F5F2ED;
+      --cream-warm: #EFECE5;
+      --orange: #E97D43;
+      --ink-muted: #4A5A69;
+      --font-serif: "Songti SC", "STSong", "Hiragino Mincho ProN", "Noto Serif SC", Georgia, serif;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      background: var(--navy-deep);
+      color: var(--navy);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Continuous scroll track for tactile 2.5D parallax on mobile */
+    #scroll-spacer {
+      height: 920vh;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    /* Fixed 9:16 mobile stage */
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--cream);
+      user-select: none;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+      will-change: clip-path, transform;
+      overflow: hidden;
+    }
+
+    .scene.active {
+      visibility: visible;
+    }
+
+    .scene-light {
+      background: var(--cream);
+    }
+
+    .scene-dark {
+      background: var(--navy-deep);
+    }
+
+    /* ============ SCENE 1: COVER (Z-Sandwiched Monumental Title) ============ */
+    .cover-bg {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      will-change: transform;
+    }
+
+    .cover-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 54% 58%;
+      display: block;
+    }
+
+    #cover-title-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: clamp(16dvh, 21dvh, 25dvh);
+      padding-left: 24px;
+      padding-right: 24px;
+      text-align: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .cover-monumental {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: clamp(3.3rem, 15.5vw, 4.8rem);
+      letter-spacing: 0.14em;
+      text-indent: 0.14em;
+      color: var(--navy);
+      line-height: 1.08;
+      white-space: nowrap;
+    }
+
+    .cover-sub {
+      margin-top: 16px;
+      font-size: clamp(1.05rem, 4.4vw, 1.25rem);
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: 0.04em;
+      color: #2A3947;
+      max-width: 18em;
+    }
+
+    .cover-tag {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--orange);
+    }
+
+    .cover-near {
+      position: absolute;
+      inset: -2%;
+      width: 104%;
+      height: 104%;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .cover-near img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 100%;
+      display: block;
+    }
+
+    /* ============ SCENES 2-5: TOP ART WINDOW + BOTTOM EDITORIAL POCKET ============ */
+    .art-window {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 41dvh;
+      overflow: hidden;
+    }
+
+    .art-window .art-img {
+      width: 108%;
+      height: 112%;
+      margin-left: -4%;
+      margin-top: -4%;
+      object-fit: cover;
+      display: block;
+      will-change: transform;
+    }
+
+    /* Soft atmospheric fade blending art window seamlessly into paper pocket */
+    .art-window::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36%;
+      background: linear-gradient(to bottom, rgba(245, 242, 237, 0) 0%, rgba(245, 242, 237, 0.82) 70%, var(--cream) 100%);
+      pointer-events: none;
+    }
+
+    .scene-dark .art-window {
+      height: 40dvh;
+    }
+
+    .scene-dark .art-window::after {
+      height: 42%;
+      background: linear-gradient(to bottom, rgba(21, 30, 39, 0) 0%, rgba(21, 30, 39, 0.85) 72%, var(--navy-deep) 100%);
+    }
+
+    /* Focal crop points tuned for 9:16 portrait */
+    #s2-img { object-position: 94% 46%; }
+    #s3-img { object-position: 23% 48%; }
+    #s4-img { object-position: 92% 68%; }
+    #s5-img { object-position: 94% 44%; }
+
+    /* Editorial Copy Area (Bottom 60% of 9:16 viewport) */
+    .m-copy {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 37.5dvh;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      z-index: 5;
+      will-change: transform, opacity;
+    }
+
+    .m-copy h2 {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: clamp(1.55rem, 6.8vw, 1.95rem);
+      line-height: 1.26;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    .m-copy .lead {
+      margin-top: 10px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: #324252;
+    }
+
+    /* Scene 2 Metrics */
+    .metrics-grid {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(32, 45, 57, 0.14);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .metric-val {
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    .metric-val span {
+      color: var(--orange);
+    }
+
+    .metric-lbl {
+      margin-top: 2px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .formula-line {
+      margin-top: 14px;
+      padding-left: 10px;
+      border-left: 3px solid var(--orange);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    /* Scene 3 Doors */
+    .door-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .door-item {
+      border-top: 1px solid rgba(32, 45, 57, 0.14);
+      padding-top: 9px;
+    }
+
+    .door-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .door-title em {
+      font-style: normal;
+      font-size: 0.82rem;
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .door-desc {
+      margin-top: 3px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #3A4B5B;
+    }
+
+    .door-quote {
+      margin-top: 12px;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* Scene 4 Blind Review */
+    .diff-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #2E3E4E;
+    }
+
+    .diff-list strong {
+      color: var(--navy);
+    }
+
+    .score-bars {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(32, 45, 57, 0.14);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+    }
+
+    .score-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .score-head .num {
+      color: var(--orange);
+    }
+
+    .score-track {
+      height: 5px;
+      background: rgba(32, 45, 57, 0.14);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: var(--navy);
+      border-radius: 3px;
+    }
+
+    .score-fill.accent {
+      background: var(--orange);
+    }
+
+    .score-note {
+      margin-top: 9px;
+      font-size: 0.77rem;
+      line-height: 1.48;
+      color: var(--ink-muted);
+    }
+
+    .btn-row {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-ghost-dark {
+      appearance: none;
+      border: 1px solid rgba(32, 45, 57, 0.35);
+      background: transparent;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Scene 5 Finale (Dark) */
+    .scene-dark .m-copy {
+      top: 36dvh;
+    }
+
+    .scene-dark .m-copy h2 {
+      color: var(--cream);
+      font-size: clamp(1.75rem, 7.6vw, 2.2rem);
+    }
+
+    .scene-dark .m-copy .lead {
+      color: rgba(245, 242, 237, 0.84);
+      font-size: 0.92rem;
+    }
+
+    .route-chain {
+      margin-top: 12px;
+      padding-left: 11px;
+      border-left: 2px solid rgba(233, 125, 67, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .route-step {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--cream);
+      font-weight: 600;
+    }
+
+    .route-step span {
+      font-weight: 400;
+      color: rgba(245, 242, 237, 0.72);
+      font-size: 0.84rem;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--orange);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn-ghost-light {
+      appearance: none;
+      border: 1px solid rgba(245, 242, 237, 0.45);
+      background: transparent;
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .finale-foot {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: rgba(245, 242, 237, 0.58);
+      letter-spacing: 0.05em;
+    }
+
+    /* ============ PHYSICAL WIPE LAYERS (9:16 TUNED) ============ */
+    #wipe-host {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .wipe-el {
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+      will-change: transform;
+    }
+
+    .wipe-el img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .door-half {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.4%;
+      visibility: hidden;
+      will-change: transform;
+    }
+
+    .door-half.left { left: 0; }
+    .door-half.right { right: 0; }
+
+    .door-half img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .door-half.left img { object-position: right center; }
+    .door-half.right img { object-position: left center; }
+
+    /* Center neatly as a 9:16 phone frame if opened on a wide desktop screen */
+    @media (min-width: 540px) {
+      #stage, #corner-header, #thumb-bar, #wipe-host {
+        width: 430px;
+        left: 0;
+        right: 0;
+        margin-left: auto;
+        margin-right: auto;
+        transform: none;
+      }
+      #stage {
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    /* ============ MINIMAL CORNER HEADER (Hidden at p = 0) ============ */
+    #corner-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #corner-header.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .wordmark {
+      pointer-events: auto;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--cream);
+      background: rgba(21, 30, 39, 0.42);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(245, 242, 237, 0.22);
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .header-actions {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .hdr-btn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid rgba(245, 242, 237, 0.28);
+      background: rgba(21, 30, 39, 0.48);
+      color: var(--cream);
+      backdrop-filter: blur(6px);
+    }
+
+    .hdr-btn.solid {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--cream);
+    }
+
+    /* ============ BOTTOM THUMB BAR (One-tap chapter jump + progress line) ============ */
+    #thumb-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 65;
+      padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .p-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(32, 45, 57, 0.24);
+      transition: all 0.25s ease;
+    }
+
+    .p-dot.on {
+      width: 20px;
+      background: var(--orange);
+    }
+
+    #thumb-bar.dark .p-dot {
+      background: rgba(245, 242, 237, 0.3);
+    }
+
+    #thumb-bar.dark .p-dot.on {
+      background: var(--orange);
+    }
+
+    .step-group {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .step-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(32, 45, 57, 0.22);
+      background: rgba(245, 242, 237, 0.88);
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    #thumb-bar.dark .step-btn {
+      background: rgba(21, 30, 39, 0.78);
+      border-color: rgba(245, 242, 237, 0.32);
+      color: var(--cream);
+    }
+
+    /* ============ NATIVE DIALOG MODALS ============ */
+    dialog {
+      margin: auto;
+      width: 92vw;
+      max-width: 460px;
+      max-height: 82dvh;
+      border: none;
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--navy);
+      padding: 0;
+      box-shadow: 0 24px 64px rgba(15, 23, 32, 0.45);
+      overflow: hidden;
+    }
+
+    dialog::backdrop {
+      background: rgba(21, 30, 39, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .dlg-inner {
+      padding: 20px 18px 24px;
+      overflow-y: auto;
+      max-height: 82dvh;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(32, 45, 57, 0.14);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .dlg-head h3 {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      color: var(--navy);
+    }
+
+    .dlg-close {
+      background: none;
+      border: 1px solid rgba(32, 45, 57, 0.22);
+      color: var(--navy);
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .dlg-section {
+      margin-bottom: 16px;
+    }
+
+    .dlg-section h4 {
+      font-size: 0.94rem;
+      color: var(--orange);
+      margin-bottom: 6px;
+    }
+
+    .dlg-section ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #2D3D4D;
+    }
+
+    .dlg-section li::before {
+      content: "· ";
+      color: var(--orange);
+      font-weight: 700;
+    }
+
+    .dlg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .dlg-table th, .dlg-table td {
+      text-align: left;
+      padding: 7px 5px;
+      border-bottom: 1px solid rgba(32, 45, 57, 0.12);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .dlg-table th {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .dlg-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(32, 45, 57, 0.1);
+      color: var(--navy);
+      margin-right: 4px;
+    }
+
+    .dlg-badge.promo {
+      background: rgba(233, 125, 67, 0.18);
+      color: #B85623;
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-spacer" aria-hidden="true"></div>
+
+  <header id="corner-header" inert>
+    <button class="wordmark" id="btn-home" type="button">孟德学堂</button>
+    <div class="header-actions">
+      <button class="hdr-btn" id="btn-open-review" type="button">盲评实录</button>
+      <button class="hdr-btn solid" id="btn-open-fit" type="button">适合谁</button>
+    </div>
+  </header>
+
+  <main id="stage" aria-label="孟德学堂对外版手机 2.5D 视差演示">
+    <!-- SCENE 1: COVER -->
+    <section class="scene scene-light active" id="scene-1">
+      <div class="cover-bg" id="s1-scene">
+        <img src="parallax-assets/s1-scene.webp" alt="三道石门与远方灯塔" />
+      </div>
+      <div id="cover-title-layer">
+        <h1 class="cover-monumental">孟德学堂</h1>
+        <p class="cover-sub">先看清你卡在哪道门，<br />再决定 AI 投多少钱</p>
+        <p class="cover-tag">从实战中来 · 不从发布会来</p>
+      </div>
+      <div class="cover-near" id="s1-near">
+        <img src="parallax-assets/s1-near.webp" alt="前景深墨蓝城垣" />
+      </div>
+    </section>
+
+    <!-- SCENE 2: 209 DAYS PRACTICE -->
+    <section class="scene scene-light" id="scene-2">
+      <div class="art-window">
+        <img class="art-img" id="s2-img" src="parallax-assets/s2-scene.webp" alt="一号位实战书房与档案墙" />
+      </div>
+      <div class="m-copy" id="copy-2">
+        <h2>每一条方法，<br />先在自己身上跑过</h2>
+        <p class="lead">2026 年 4 月 25 日起，0 编程把 AI 用进每天的工作与决策。模型每季度在换，留在电脑里的知识库和规则搬不走。</p>
+        <div class="metrics-grid">
+          <div>
+            <div class="metric-val">209<span> / 226</span></div>
+            <div class="metric-lbl">本机日志实测使用天数</div>
+          </div>
+          <div>
+            <div class="metric-val">8,900<span>+</span></div>
+            <div class="metric-lbl">本地 Markdown 知识文件</div>
+          </div>
+          <div>
+            <div class="metric-val">197<span> 场</span></div>
+            <div class="metric-lbl">沉淀复用的会议资产台账</div>
+          </div>
+          <div>
+            <div class="metric-val">1,500<span>+</span></div>
+            <div class="metric-lbl">结构化个人知识卡片</div>
+          </div>
+        </div>
+        <div class="formula-line">
+          个人 AGI = 大模型（脑子）× 本地知识库（档案室）× 桌面 Agent（手脚）<br />
+          我们主张：个人级先行，企业级缓行。
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: THREE DOORS -->
+    <section class="scene scene-light" id="scene-3">
+      <div class="art-window">
+        <img class="art-img" id="s3-img" src="parallax-assets/s3-scene.webp" alt="三重石门廊道" />
+      </div>
+      <div class="m-copy" id="copy-3">
+        <h2>先看清，你的公司<br />今天卡在哪道门</h2>
+        <div class="door-list">
+          <div class="door-item">
+            <div class="door-title"><span>第一道 · 个人工作站</span><em>约 1 个月</em></div>
+            <p class="door-desc">一个人和 AI 配合干活。跨过标志：新开空白窗口问 AI「我是谁」，它答得上来。</p>
+          </div>
+          <div class="door-item">
+            <div class="door-title"><span>第二道 · 爆破小组</span><em>跨过率 &lt; 30%</em></div>
+            <p class="door-desc">一号位亲自带 3-5 人，围绕一个原生业务卡点打出可验收的业务结果。</p>
+          </div>
+          <div class="door-item">
+            <div class="door-title"><span>第三道 · AI 原生组织</span><em>跨过率 &lt; 5%</em></div>
+            <p class="door-desc">围绕 AI 重新设计组织流程，而不是把 AI 硬塞进旧流程里。</p>
+          </div>
+        </div>
+        <p class="door-quote">AI 只能在已有秩序上加速，不能在混乱上创造秩序。</p>
+      </div>
+    </section>
+
+    <!-- SCENE 4: BLIND REVIEW -->
+    <section class="scene scene-light" id="scene-4">
+      <div class="art-window">
+        <img class="art-img" id="s4-img" src="parallax-assets/s4-scene.webp" alt="十二人闭门圆桌庭院" />
+      </div>
+      <div class="m-copy" id="copy-4">
+        <h2>说实话，做有用的，强落地</h2>
+        <div class="diff-list">
+          <div><strong>小班真干：</strong>每场不超过 12 人，闭门同行回避，带电脑用真实资料出活。</div>
+          <div><strong>劝你先别买：</strong>不借培训卖一体机，先让一号位自己跑出体感再拍板。</div>
+        </div>
+        <div class="score-bars">
+          <div>
+            <div class="score-head"><span>Gemini 4 Carbon</span><span class="num">85.0</span></div>
+            <div class="score-track"><div class="score-fill accent" style="width: 85%"></div></div>
+          </div>
+          <div>
+            <div class="score-head"><span>Gemini 4 Neon</span><span class="num">84.0</span></div>
+            <div class="score-track"><div class="score-fill accent" style="width: 84%"></div></div>
+          </div>
+          <div>
+            <div class="score-head"><span>GPT-6.1</span><span class="num">80.0</span></div>
+            <div class="score-track"><div class="score-fill accent" style="width: 80%"></div></div>
+          </div>
+          <div>
+            <div class="score-head"><span>Claude Opus 5.5</span><span class="num">74.0</span></div>
+            <div class="score-track"><div class="score-fill" style="width: 74%"></div></div>
+          </div>
+        </div>
+        <p class="score-note">
+          口径：正式一日营全天资料包（排除仅限个人 / 海外模型 / 企业合规三项边界后）四模型无记忆盲评推荐分均值 <strong>80.8</strong>（半天单册 72.1–73.5）。同期安徽场（67.5）为 60 分钟公开引流分享，不属于正式课程。
+        </p>
+        <div class="btn-row">
+          <button class="btn-ghost-dark" id="btn-inline-review" type="button">查看各场次明细与自省短板</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: NIGHT LIGHTHOUSE FINALE -->
+    <section class="scene scene-dark" id="scene-5">
+      <div class="art-window">
+        <img class="art-img" id="s5-img" src="parallax-assets/s5-scene.webp" alt="夜海与暖光灯塔" />
+      </div>
+      <div class="m-copy" id="copy-5">
+        <h2>成为 AI 时代的灯塔。</h2>
+        <p class="lead">一条路，四个站点。从一号位认知破冰，到轻 FDE 场景攻坚与可验收交付。</p>
+        <div class="route-chain">
+          <div class="route-step">孟德学堂 <span>· 闭门小课 / 老板研习营 / 大课破冰</span></div>
+          <div class="route-step">孟德 AI 咨询 <span>· 问诊 / 岗位验证 / 轻 FDE 攻坚</span></div>
+          <div class="route-step">一臂 <span>· 联合交付伙伴，企业营销一个月可验收</span></div>
+          <div class="route-step">生态外延 <span>· 私有部署与重型系统，生态实施把关</span></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-finale-fit" type="button">适合谁 / 不适合谁</button>
+          <button class="btn-ghost-light" id="btn-finale-eco" type="button">生态网络</button>
+        </div>
+        <p class="finale-foot">孟德 AI 咨询 · 孟德学堂 ｜ 公众号：卧龙孟德</p>
+      </div>
+    </section>
+
+    <!-- PHYSICAL WIPE OVERLAYS -->
+    <div id="wipe-host">
+      <div class="wipe-el" id="wipe-eaves-1"><img src="parallax-assets/wipe-eaves.webp" alt="" /></div>
+      <div class="wipe-el" id="wipe-pillar"><img src="parallax-assets/wipe-pillar.webp" alt="" /></div>
+      <div class="door-half left" id="wipe-door-left"><img src="parallax-assets/wipe-door-left.webp" alt="" /></div>
+      <div class="door-half right" id="wipe-door-right"><img src="parallax-assets/wipe-door-right.webp" alt="" /></div>
+      <div class="wipe-el" id="wipe-eaves-2"><img src="parallax-assets/wipe-eaves.webp" alt="" /></div>
+    </div>
+  </main>
+
+  <!-- Thumb Navigation Bar -->
+  <nav id="thumb-bar" aria-label="章节进度">
+    <div class="progress-dots" id="dots">
+      <span class="p-dot on"></span>
+      <span class="p-dot"></span>
+      <span class="p-dot"></span>
+      <span class="p-dot"></span>
+      <span class="p-dot"></span>
+    </div>
+    <div class="step-group">
+      <button class="step-btn" id="btn-prev" type="button">上一幕</button>
+      <button class="step-btn" id="btn-next" type="button">下一幕</button>
+    </div>
+  </nav>
+
+  <!-- DIALOG 1: 4-Model Blind Review -->
+  <dialog id="dlg-review">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h3>四个大模型无记忆盲评实录</h3>
+        <button class="dlg-close" data-close type="button">✕</button>
+      </div>
+      <div class="dlg-section">
+        <h4>正式课 · 全天资料包推荐分（平均 80.8）</h4>
+        <p style="font-size:0.82rem;color:#4A5A69;margin-bottom:8px;line-height:1.5;">
+          输入 Masterland 一日营全天四份资料，排除「仅限个人 / 海外模型 / 企业合规」三项边界后，评估花一天时间来听值不值（推荐线 75 分）：
+        </p>
+        <table class="dlg-table">
+          <thead>
+            <tr><th>模型</th><th>全天推荐</th><th>上午单册基础分</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Gemini 4 Carbon</td><td><strong>85.0</strong></td><td>80.5 · 真诚扎实的单兵实战指南</td></tr>
+            <tr><td>Gemini 4 Neon</td><td><strong>84.0</strong></td><td>78.3 · 少见硬核的个人 AI 实战课</td></tr>
+            <tr><td>GPT-6.1</td><td><strong>80.0</strong></td><td>63.0 · 实操入门有料，治理不足</td></tr>
+            <tr><td>Claude Opus 5.5</td><td><strong>74.0</strong></td><td>72.0 · 知识库实操扎实、心法清醒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dlg-section">
+        <h4>分场次半天单册对照（区分正式课与引流）</h4>
+        <table class="dlg-table">
+          <thead>
+            <tr><th>场次与性质</th><th>均值</th><th>说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="dlg-badge">正式课</span>Masterland 一日营</td><td><strong>73.5</strong></td><td>补全下午资料包后推荐分 80.8</td></tr>
+            <tr><td><span class="dlg-badge">正式课</span>复金汇 HR 班</td><td><strong>72.1</strong></td><td>企业实战小班课程</td></tr>
+            <tr><td><span class="dlg-badge promo">引流分享</span>12-03 安徽分享</td><td><strong>67.5</strong></td><td><strong>60 分钟公开引流分享，非正式交付课</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dlg-section">
+        <h4>一致挑出的毛病，照单全收</h4>
+        <ul>
+          <li>数据安全与合规讲得不够：录音授权、数据出境、公司电脑权限</li>
+          <li>讲者产能数字偏自述，要拿更多客户业务结果说话</li>
+          <li>小课只解决第一道门；部门级改造走咨询，不在一堂课里</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 2: Fit / Not Fit -->
+  <dialog id="dlg-fit">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h3>适合谁 / 不适合谁</h3>
+        <button class="dlg-close" data-close type="button">✕</button>
+      </div>
+      <div class="dlg-section">
+        <h4>适合来孟德学堂的人</h4>
+        <ul>
+          <li>用过豆包、DeepSeek，还没让 AI 住进电脑的老板和一号位</li>
+          <li>会议多、客户多的业务负责人、咨询顾问、大客户销售</li>
+          <li>企业里负责推动 AI、需要先说服老板的人</li>
+          <li>一人公司和 2-5 人小团队主理人</li>
+        </ul>
+      </div>
+      <div class="dlg-section">
+        <h4>明确不适合的人</h4>
+        <ul>
+          <li>只想听 AI 趋势概念和通识科普的人</li>
+          <li>指望上一次课就全员会用、马上降本 X% 的企业</li>
+          <li>一号位不出面，却想做组织级改造的公司</li>
+          <li>强监管、涉密岗位，资料完全无法脱敏的场景</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG 3: Ecosystem -->
+  <dialog id="dlg-eco">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h3>轻 FDE 与正在长出来的生态</h3>
+        <button class="dlg-close" data-close type="button">✕</button>
+      </div>
+      <div class="dlg-section">
+        <h4>轻 FDE 交付模式</h4>
+        <ul>
+          <li>不长期驻场，也不背研发重资产</li>
+          <li>顾问带前线工程师，围绕一个原生卡点在约定周期内交付可验收结果</li>
+        </ul>
+      </div>
+      <div class="dlg-section">
+        <h4>生态网络</h4>
+        <ul>
+          <li><strong>AI 夜话</strong>（联合 DIALOGS）：每周三晚，一线实干者交换火花</li>
+          <li><strong>大课 / 生产力预演日</strong>（联合 Masterland）：一整天带作品离场</li>
+          <li><strong>商学院与行业场</strong>：上财 iMBA、复金汇、上海大学 MBA 等</li>
+          <li><strong>下一位伙伴</strong>：只看一件事——是否真的在用</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const qs = new URLSearchParams(location.search);
+      const isScreenshot = qs.get("screenshot") === "1";
+      const forcedP = qs.has("p") ? Math.max(0, Math.min(1, parseFloat(qs.get("p")))) : null;
+
+      const CHAPTER_STOPS = [0.0, 0.28, 0.52, 0.77, 0.98];
+      const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const norm = (p, a, b) => clamp01((p - a) / (b - a));
+      const smooth = (t) => t * t * (3 - 2 * t);
+
+      const els = {
+        header: document.getElementById("corner-header"),
+        thumbBar: document.getElementById("thumb-bar"),
+        dots: Array.from(document.querySelectorAll(".p-dot")),
+        btnPrev: document.getElementById("btn-prev"),
+        btnNext: document.getElementById("btn-next"),
+        s1: document.getElementById("scene-1"),
+        s2: document.getElementById("scene-2"),
+        s3: document.getElementById("scene-3"),
+        s4: document.getElementById("scene-4"),
+        s5: document.getElementById("scene-5"),
+        s1Scene: document.getElementById("s1-scene"),
+        s1Near: document.getElementById("s1-near"),
+        coverTitle: document.getElementById("cover-title-layer"),
+        s2Img: document.getElementById("s2-img"),
+        s3Img: document.getElementById("s3-img"),
+        s4Img: document.getElementById("s4-img"),
+        s5Img: document.getElementById("s5-img"),
+        wEaves1: document.getElementById("wipe-eaves-1"),
+        wPillar: document.getElementById("wipe-pillar"),
+        wDoorL: document.getElementById("wipe-door-left"),
+        wDoorR: document.getElementById("wipe-door-right"),
+        wEaves2: document.getElementById("wipe-eaves-2"),
+      };
+
+      function setScene(el, active, zIndex, clip = "none") {
+        if (active) {
+          el.classList.add("active");
+          el.style.zIndex = String(zIndex);
+          el.style.clipPath = clip;
+        } else {
+          el.classList.remove("active");
+          el.style.clipPath = "none";
+        }
+      }
+
+      function render(p) {
+        const showHeader = p > 0.05;
+        els.header.classList.toggle("visible", showHeader);
+        els.header.inert = !showHeader;
+
+        const isDark = p >= 0.87 || p < 0.08;
+        els.thumbBar.classList.toggle("dark", isDark);
+
+        // Active dot & button label
+        let activeIdx = 0;
+        if (p >= 0.87) activeIdx = 4;
+        else if (p >= 0.66) activeIdx = 3;
+        else if (p >= 0.42) activeIdx = 2;
+        else if (p >= 0.18) activeIdx = 1;
+        els.dots.forEach((d, i) => d.classList.toggle("on", i === activeIdx));
+        els.btnPrev.style.display = activeIdx === 0 ? "none" : "inline-block";
+        els.btnNext.textContent = activeIdx === 4 ? "回封面" : "下一幕";
+
+        // Reset wipes
+        els.wEaves1.style.visibility = "hidden";
+        els.wPillar.style.visibility = "hidden";
+        els.wDoorL.style.visibility = "hidden";
+        els.wDoorR.style.visibility = "hidden";
+        els.wEaves2.style.visibility = "hidden";
+
+        // Scene 1
+        const s1On = p < 0.22;
+        setScene(els.s1, s1On, 10);
+        if (s1On) {
+          const t1 = norm(p, 0.0, 0.14);
+          els.s1Scene.style.transform = `translate3d(0, ${(-t1 * 18).toFixed(1)}px, 0) scale(${(1.03 + t1 * 0.06).toFixed(4)})`;
+          els.s1Near.style.transform = `translate3d(0, ${(t1 * 24).toFixed(1)}px, 0) scale(${(1.02 + t1 * 0.12).toFixed(4)})`;
+          els.coverTitle.style.opacity = (1 - smooth(norm(p, 0.03, 0.13))).toFixed(3);
+          els.coverTitle.style.transform = `translate3d(0, ${(-t1 * 42).toFixed(1)}px, 0)`;
+        }
+
+        // Wipe 1: Eaves Bottom -> Top (0.14 -> 0.22)
+        let s2Clip = "none";
+        if (p >= 0.14 && p < 0.22) {
+          const tw = smooth(norm(p, 0.14, 0.22));
+          const eavesY = 75 - tw * 150;
+          els.wEaves1.style.visibility = "visible";
+          els.wEaves1.style.transform = `translate3d(0, ${eavesY.toFixed(2)}%, 0) scale(1.08)`;
+          const revealTop = Math.max(0, Math.min(100, 50 + eavesY));
+          s2Clip = `inset(${revealTop.toFixed(2)}% 0 0 0)`;
+        }
+
+        // Scene 2
+        const s2On = p >= 0.14 && p < 0.46;
+        setScene(els.s2, s2On, 12, p < 0.22 ? s2Clip : "none");
+        if (s2On) {
+          const t2 = norm(p, 0.22, 0.38);
+          els.s2Img.style.transform = `translate3d(0, ${(-t2 * 14).toFixed(1)}px, 0) scale(${(1.04 + t2 * 0.06).toFixed(4)})`;
+        }
+
+        // Wipe 2: Solid Pillar Right -> Left (0.38 -> 0.46)
+        let s3Clip = "none";
+        if (p >= 0.38 && p < 0.46) {
+          const tw = smooth(norm(p, 0.38, 0.46));
+          const pillarX = 72 - tw * 144;
+          els.wPillar.style.visibility = "visible";
+          els.wPillar.style.transform = `translate3d(${pillarX.toFixed(2)}%, 0, 0) scale(1.12)`;
+          const revealLeft = Math.max(0, Math.min(100, 50 + pillarX));
+          s3Clip = `inset(0 0 0 ${revealLeft.toFixed(2)}%)`;
+        }
+
+        // Scene 3
+        const s3On = p >= 0.38 && p < 0.655;
+        setScene(els.s3, s3On, 14, p < 0.46 ? s3Clip : "none");
+        if (s3On) {
+          const t3 = norm(p, 0.46, 0.60);
+          els.s3Img.style.transform = `translate3d(${(t3 * 12).toFixed(1)}px, 0, 0) scale(${(1.05 + t3 * 0.06).toFixed(4)})`;
+        }
+
+        // Wipe 3: Symmetrical Doors (0.60 -> 0.71)
+        if (p >= 0.60 && p < 0.71) {
+          els.wDoorL.style.visibility = "visible";
+          els.wDoorR.style.visibility = "visible";
+          let offsetPct = 0;
+          if (p < 0.648) offsetPct = (1 - smooth(norm(p, 0.60, 0.648))) * 102;
+          else if (p <= 0.662) offsetPct = 0;
+          else offsetPct = smooth(norm(p, 0.662, 0.71)) * 102;
+          els.wDoorL.style.transform = `translate3d(${(-offsetPct).toFixed(2)}%, 0, 0)`;
+          els.wDoorR.style.transform = `translate3d(${offsetPct.toFixed(2)}%, 0, 0)`;
+        }
+
+        // Scene 4
+        const s4On = p >= 0.655 && p < 0.91;
+        setScene(els.s4, s4On, 16);
+        if (s4On) {
+          const t4 = norm(p, 0.71, 0.83);
+          els.s4Img.style.transform = `translate3d(0, ${(-t4 * 12).toFixed(1)}px, 0) scale(${(1.04 + t4 * 0.06).toFixed(4)})`;
+        }
+
+        // Wipe 4: Eaves Top -> Bottom (Day to Night, 0.83 -> 0.91)
+        let s5Clip = "none";
+        if (p >= 0.83 && p < 0.91) {
+          const tw = smooth(norm(p, 0.83, 0.91));
+          const eavesY = -75 + tw * 150;
+          els.wEaves2.style.visibility = "visible";
+          els.wEaves2.style.transform = `translate3d(0, ${eavesY.toFixed(2)}%, 0) scale(1.08)`;
+          const revealBottom = Math.max(0, Math.min(100, 50 - eavesY));
+          s5Clip = `inset(0 0 ${revealBottom.toFixed(2)}% 0)`;
+        }
+
+        // Scene 5
+        const s5On = p >= 0.83;
+        setScene(els.s5, s5On, 18, p < 0.91 ? s5Clip : "none");
+        if (s5On) {
+          const t5 = norm(p, 0.91, 1.0);
+          els.s5Img.style.transform = `translate3d(0, ${(t5 * 10).toFixed(1)}px, 0) scale(${(1.04 + t5 * 0.05).toFixed(4)})`;
+        }
+      }
+
+      let currentP = forcedP !== null ? forcedP : 0;
+      function getScrollP() {
+        if (forcedP !== null) return forcedP;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        return max > 0 ? clamp01(window.scrollY / max) : 0;
+      }
+
+      function tick() {
+        const targetP = getScrollP();
+        if (isScreenshot) {
+          currentP = targetP;
+        } else {
+          currentP += (targetP - currentP) * 0.16;
+          if (Math.abs(targetP - currentP) < 0.0001) currentP = targetP;
+        }
+        render(currentP);
+        if (!isScreenshot) requestAnimationFrame(tick);
+      }
+
+      let animId = null;
+      function scrollToProgress(targetP, durationMs = 880) {
+        if (animId) cancelAnimationFrame(animId);
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const startY = window.scrollY;
+        const endY = targetP * max;
+        const t0 = performance.now();
+        function step(now) {
+          const t = clamp01((now - t0) / durationMs);
+          const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          window.scrollTo(0, startY + (endY - startY) * ease);
+          if (t < 1) animId = requestAnimationFrame(step);
+        }
+        animId = requestAnimationFrame(step);
+      }
+
+      function getChapterIdx() {
+        const p = getScrollP();
+        let best = 0, bestDist = Infinity;
+        CHAPTER_STOPS.forEach((s, i) => {
+          const d = Math.abs(s - p);
+          if (d < bestDist) { bestDist = d; best = i; }
+        });
+        return best;
+      }
+
+      document.getElementById("btn-home").addEventListener("click", () => scrollToProgress(0, 750));
+      els.btnPrev.addEventListener("click", () => scrollToProgress(CHAPTER_STOPS[Math.max(0, getChapterIdx() - 1)]));
+      els.btnNext.addEventListener("click", () => {
+        const idx = getChapterIdx();
+        scrollToProgress(idx === CHAPTER_STOPS.length - 1 ? 0 : CHAPTER_STOPS[idx + 1]);
+      });
+
+      const dlgReview = document.getElementById("dlg-review");
+      const dlgFit = document.getElementById("dlg-fit");
+      const dlgEco = document.getElementById("dlg-eco");
+
+      document.getElementById("btn-open-review").addEventListener("click", () => dlgReview.showModal());
+      document.getElementById("btn-inline-review").addEventListener("click", () => dlgReview.showModal());
+      document.getElementById("btn-open-fit").addEventListener("click", () => dlgFit.showModal());
+      document.getElementById("btn-finale-fit").addEventListener("click", () => dlgFit.showModal());
+      document.getElementById("btn-finale-eco").addEventListener("click", () => dlgEco.showModal());
+
+      document.querySelectorAll("dialog").forEach((dlg) => {
+        dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      });
+
+      if (isScreenshot) {
+        render(currentP);
+        const imgs = Array.from(document.querySelectorAll("img"));
+        Promise.all([
+          document.fonts.ready,
+          ...imgs.map((img) => img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; }))
+        ]).then(() => {
+          render(currentP);
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            document.body.id = "screenshot-ready";
+          }));
+        });
+      } else {
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>
